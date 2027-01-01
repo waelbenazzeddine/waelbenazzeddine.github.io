@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --bg: #09090b;
-  --deep: #111114;
-  --text: #ededea;
-  --muted: #a6a6ad;
-  --accent: #cdd5e0;
-  --rule: #303035;
-  --control: #676a73;
-  --paper: #d7d9de;
+  --bg: #030304;
+  --deep: #09090c;
+  --text: #eeeeeb;
+  --muted: #989aa3;
+  --accent: #d4dce8;
+  --rule: #212228;
+  --control: #5d606b;
+  --paper: #d2d4da;
   --gutter: clamp(20px, 5.7vw, 88px);
   --max: 1280px;
   --sans: 'Space Grotesk', system-ui, sans-serif;
@@ -30,20 +30,24 @@ body {
   background: var(--bg);
   overflow-wrap: break-word;
 }
-body::before {
+body.home::before {
   content: '';
   pointer-events: none;
   position: absolute;
   z-index: 0;
   inset: 0 0 auto;
-  height: min(950px, 140vh);
+  height: min(920px, 135vh);
   background: radial-gradient(
-    ellipse at 79% 31%,
-    #18191c 0%,
-    #0c0c0f 32%,
-    transparent 68%
+    ellipse at 77% 31%,
+    #0d0e13 0%,
+    #050507 30%,
+    transparent 62%
   );
-  opacity: 0.46;
+  opacity: 0.55;
+}
+::selection {
+  background: rgba(212, 220, 232, 0.22);
+  color: var(--text);
 }
 a {
   color: inherit;
