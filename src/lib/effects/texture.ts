@@ -1,6 +1,6 @@
 // Incompressible 2-D fluid on a small Eulerian grid. The velocity, pressure
 // and dye are actual recurrent GPU fields, never a list of drawn trails.
-// A native SVG backdrop filter refracts live DOM pixels using the same field.
+// The optical layer is drawn behind the DOM; no foreground pixels are sampled.
 const VERTEX = `#version 300 es
 in vec2 a;
 out vec2 uv;
@@ -118,7 +118,6 @@ void main(){
 `;
 const OPTICS = `
 uniform float fade;
-uniform int mapOnly;
 void main(){
   float d=max(0.,bilinear(source,uv).r);
   vec2 off=cell*1.5;
@@ -127,18 +126,9 @@ void main(){
   float b=bilinear(source,uv-vec2(0.,off.y)).r;
   float t=bilinear(source,uv+vec2(0.,off.y)).r;
   vec2 g=.5*vec2(r-l,t-b);
-  vec2 v=bilinear(velocity,uv).xy;
   float border=smoothstep(0.,.035,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
-  float mask=smoothstep(.008,.20,d)*fade*border;
-  vec2 shift=clamp(g*1.65+v*.0039,vec2(-.43),vec2(.43))*mask;
-  if(mapOnly==1){
-    // SVG's coordinate system grows downwards; the fluid grid grows upwards.
-    // 128 is the exactly quantized neutral baseline of this 8-bit map.
-    outColor=vec4(vec2(128./255.)+vec2(shift.x,-shift.y),.5,1.);
-    return;
-  }
-  // The actual refraction comes from the backdrop. This layer only adds
-  // a restrained thin-film reflection on wave slopes, not a coloured blob.
+  // A restrained thin-film reflection on wave slopes, drawn independently
+  // of the page. Only the simulated fluid is shaded.
   float slope=length(g);
   float edge=smoothstep(.014,.22,slope)*smoothstep(.012,.13,d)*fade*border;
   vec3 n=normalize(vec3(-g*7.5,1.));
@@ -167,12 +157,7 @@ type Shader = {
 };
 type Point = { x: number; y: number; vx: number; vy: number; strength: number };
 
-function createSolver(
-  canvas: HTMLCanvasElement,
-  refraction: HTMLElement,
-  mapNode: SVGFEImageElement,
-  filter: SVGFilterElement,
-) {
+function createSolver(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('webgl2', {
     alpha: true,
     antialias: false,
@@ -237,30 +222,9 @@ function createSolver(
     gridH = 0,
     viewW = 0,
     viewH = 0;
-  let vel: Pair,
-    dye: Pair,
-    press: Pair,
-    cur: Target,
-    div: Target,
-    displacement: Target;
+  let vel: Pair, dye: Pair, press: Pair, cur: Target, div: Target;
   let targets: Target[] = [];
-  let mapCanvas = document.createElement('canvas');
-  const mapCtx = mapCanvas.getContext('2d', { alpha: false });
-  const supportsRefraction =
-    !!mapCtx &&
-    (CSS.supports('backdrop-filter', 'url(#fluid-refraction)') ||
-      CSS.supports('-webkit-backdrop-filter', 'url(#fluid-refraction)'));
-  let raw: Uint8Array;
-  let lastMap = 0;
-  // Asynchronous pixel-pack readback: don't synchronously stall the GPU to
-  // turn the small simulation field into the native backdrop's map.
-  const packBuffer = gl.createBuffer()!;
-  let fence: WebGLSync | null = null;
-  function cancelReadback() {
-    if (fence) gl.deleteSync(fence);
-    fence = null;
-  }
-  function target(w: number, h: number, byte = false): Target {
+  function target(w: number, h: number): Target {
     const texture = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -270,12 +234,12 @@ function createSolver(
     gl.texImage2D(
       gl.TEXTURE_2D,
       0,
-      byte ? gl.RGBA8 : gl.RGBA16F,
+      gl.RGBA16F,
       w,
       h,
       0,
       gl.RGBA,
-      byte ? gl.UNSIGNED_BYTE : gl.HALF_FLOAT,
+      gl.HALF_FLOAT,
       null,
     );
     const fbo = gl.createFramebuffer()!;
@@ -325,16 +289,6 @@ function createSolver(
     press = pair();
     cur = target(gridW, gridH);
     div = target(gridW, gridH);
-    displacement = target(gridW, gridH, true);
-    mapCanvas.width = gridW;
-    mapCanvas.height = gridH;
-    cancelReadback();
-    raw = new Uint8Array(gridW * gridH * 4);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, packBuffer);
-    gl.bufferData(gl.PIXEL_PACK_BUFFER, raw.byteLength, gl.STREAM_READ);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-
-    lastMap = 0;
   }
   type Options = {
     textures?: Record<string, Target>;
@@ -363,77 +317,9 @@ function createSolver(
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  function publishMap() {
-    if (!fence) return;
-    const status = gl.clientWaitSync(fence, 0, 0);
-    if (status === gl.TIMEOUT_EXPIRED) return;
-    if (status === gl.WAIT_FAILED) {
-      cancelReadback();
-      return;
-    }
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, packBuffer);
-    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, raw);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-    cancelReadback();
-    // Crop to the non-neutral map, with a generous neutral margin. The
-    // backdrop never processes a full 4K viewport for a small local wake.
-    let minX = gridW,
-      minY = gridH,
-      maxX = -1,
-      maxY = -1;
-    for (let y = 0; y < gridH; y++) {
-      for (let x = 0; x < gridW; x++) {
-        const i = (y * gridW + x) * 4;
-        if (Math.abs(raw[i] - 128) > 1 || Math.abs(raw[i + 1] - 128) > 1) {
-          minX = Math.min(minX, x);
-          maxX = Math.max(maxX, x);
-          minY = Math.min(minY, y);
-          maxY = Math.max(maxY, y);
-        }
-      }
-    }
-    if (maxX < 0) {
-      refraction.removeAttribute('data-active');
-    } else {
-      const pad = 5;
-      minX = Math.max(0, minX - pad);
-      minY = Math.max(0, minY - pad);
-      maxX = Math.min(gridW - 1, maxX + pad);
-      maxY = Math.min(gridH - 1, maxY + pad);
-      const w = maxX - minX + 1,
-        h = maxY - minY + 1;
-      if (mapCanvas.width !== w || mapCanvas.height !== h) {
-        mapCanvas.width = w;
-        mapCanvas.height = h;
-      }
-      const pixels = mapCtx!.createImageData(w, h);
-      for (let y = 0; y < h; y++) {
-        const offset = ((maxY - y) * gridW + minX) * 4;
-        pixels.data.set(raw.subarray(offset, offset + w * 4), y * w * 4);
-      }
-      mapCtx!.putImageData(pixels, 0, 0);
-      const left = (minX / gridW) * viewW,
-        top = ((gridH - 1 - maxY) / gridH) * viewH;
-      const width = (w / gridW) * viewW,
-        height = (h / gridH) * viewH;
-      Object.assign(refraction.style, {
-        left: left + 'px',
-        top: top + 'px',
-        width: width + 'px',
-        height: height + 'px',
-      });
-      for (const el of [filter, mapNode]) {
-        el.setAttribute('width', String(width));
-        el.setAttribute('height', String(height));
-      }
-      mapNode.setAttribute('href', mapCanvas.toDataURL('image/png'));
-      refraction.dataset.active = '';
-    }
-  }
   const splats = new Float32Array(MAX_SPLATS * 4),
     weights = new Float32Array(MAX_SPLATS);
-  function step(dt: number, points: Point[], fade: number, now: number) {
-    if (supportsRefraction) publishMap();
+  function step(dt: number, points: Point[], fade: number) {
     if (points.length) {
       weights.fill(0);
       points.slice(-MAX_SPLATS).forEach((p, i) => {
@@ -492,28 +378,12 @@ function createSolver(
       floats: { dt, damping: 1.35 },
     });
     swap(dye);
-    const inputs = {
-      textures: { source: dye.read, velocity: vel.read },
-      floats: { fade },
-    };
-    // Complete frame, neutral/transparent outside the fluid. Never use a scissor
-    // rectangle or leave undefined colour channels for transparent pixels.
-    draw(optics, null, { ...inputs, ints: { mapOnly: 0 } });
-    if (supportsRefraction && !fence && now - lastMap >= 45) {
-      draw(optics, displacement, { ...inputs, ints: { mapOnly: 1 } });
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, packBuffer);
-      gl.readPixels(0, 0, gridW, gridH, gl.RGBA, gl.UNSIGNED_BYTE, 0);
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-      fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      lastMap = now;
-    }
+    // Complete premultiplied-alpha frame with a transparent background.
+    draw(optics, null, { textures: { source: dye.read }, floats: { fade } });
   }
   function clear() {
-    refraction.removeAttribute('data-active');
     canvas.style.opacity = '0';
     if (gl.isContextLost()) return;
-    cancelReadback();
     gl.clearColor(0, 0, 0, 0);
     for (const t of targets) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo);
@@ -521,7 +391,6 @@ function createSolver(
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    lastMap = 0;
   }
   resize();
   return { step, clear, resize, lost: () => gl.isContextLost() };
@@ -529,10 +398,7 @@ function createSolver(
 
 export function initTexture() {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-texture]');
-  const refraction = document.querySelector<HTMLElement>('[data-refraction]');
-  const mapNode = document.querySelector<SVGFEImageElement>('[data-fluid-map]');
-  const filter = document.querySelector<SVGFilterElement>('#fluid-refraction');
-  if (!canvas || !refraction || !mapNode || !filter) return;
+  if (!canvas) return;
   const surface = canvas;
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -574,7 +440,7 @@ export function initTexture() {
     const fade = 1 - t * t * (3 - 2 * t);
     const points = pending;
     pending = [];
-    solver.step(dt, points, fade, now);
+    solver.step(dt, points, fade);
     surface.style.opacity = '1';
     raf = requestAnimationFrame(frame);
   }
@@ -586,7 +452,7 @@ export function initTexture() {
         x = e.clientX,
         y = e.clientY;
       // The top and bottom rails have their own distinct interaction.
-      // Entering either rail clears the lens and never injects momentum.
+      // Entering either rail clears the fluid and never injects momentum.
       const docY = window.scrollY + y;
       if (docY < 64 || document.documentElement.scrollHeight - docY < 64) {
         if (raf) reset();
@@ -611,7 +477,7 @@ export function initTexture() {
       if (!attempted) {
         attempted = true;
         try {
-          solver = createSolver(surface, refraction, mapNode, filter);
+          solver = createSolver(surface);
         } catch {
           solver = null;
         }

@@ -193,24 +193,20 @@ test('WebGL unavailable leaves original poster', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('fluid really refracts live typography, leaves remote pixels intact and clears at rest', async ({
+test('fluid moves behind typography without refracting it and clears at rest', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const tex = page.locator('[data-texture]');
-  const lens = page.locator('[data-refraction]');
-  const map = page.locator('[data-fluid-map]');
   await page.evaluate(() => document.fonts.ready);
   await page
     .getByRole('button', { name: 'Pause lunar rotation' })
     .evaluate((el: HTMLButtonElement) => el.click());
-  await expect(lens).not.toBeVisible({ timeout: 5000 });
   const clip = { x: 445, y: 306, width: 220, height: 106 };
+  const background = { x: 445, y: 390, width: 270, height: 165 };
   const remote = { x: 80, y: 115, width: 185, height: 90 };
   const baseline = await page.screenshot();
-  // Coalesced input in one task makes the test deterministic even with
-  // software WebGL. It exercises exactly the actual pointer event handler.
   await page.evaluate(() => {
     for (const [x, y] of [
       [470, 290],
@@ -233,29 +229,52 @@ test('fluid really refracts live typography, leaves remote pixels intact and cle
       );
     }
   });
-  await expect(lens).toBeVisible({ timeout: 5000 });
-  await expect(map).toHaveAttribute('href', /^data:image\/png;base64,/);
-  // Remove the optical highlight canvas temporarily: if pixels still change,
-  // the actual backdrop text is being refracted, not merely painted over.
-  await tex.evaluate((el) => (el.style.visibility = 'hidden'));
+  await expect
+    .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
+      timeout: 5000,
+    })
+    .toBeGreaterThan(0.03);
   const active = await page.screenshot();
-  expect(changedFraction(baseline, active, clip)).toBeGreaterThan(0.005);
+  expect(changedFraction(baseline, active, background)).toBeGreaterThan(0.001);
   expect(changedFraction(baseline, active, remote)).toBeLessThan(0.001);
-  await tex.evaluate((el) => (el.style.visibility = ''));
-  await expect(lens).not.toBeVisible({ timeout: 5000 });
+  // Fully opaque glyph interiors remain identical while the simulated fluid
+  // passes behind them. This catches accidental foreground tint or RGB shift.
+  const A = PNG.sync.read(baseline),
+    B = PNG.sync.read(active);
+  let white = 0,
+    changed = 0;
+  for (let y = clip.y; y < clip.y + clip.height; y++)
+    for (let x = clip.x; x < clip.x + clip.width; x++) {
+      const i = (y * A.width + x) * 4;
+      if (Math.min(A.data[i], A.data[i + 1], A.data[i + 2]) >= 220) {
+        white++;
+        if (
+          Math.max(
+            Math.abs(A.data[i] - B.data[i]),
+            Math.abs(A.data[i + 1] - B.data[i + 1]),
+            Math.abs(A.data[i + 2] - B.data[i + 2]),
+          ) > 3
+        )
+          changed++;
+      }
+    }
+  expect(white).toBeGreaterThan(500);
+  expect(changed / white).toBeLessThan(0.001);
+  await expect(
+    page.locator('[data-refraction], #fluid-refraction, [data-fluid-map]'),
+  ).toHaveCount(0);
   await expect
     .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
       timeout: 5000,
     })
     .toBe(0);
-  expect(changedFraction(baseline, await page.screenshot(), clip)).toBeLessThan(
-    0.001,
-  );
+  expect(
+    changedFraction(baseline, await page.screenshot(), background),
+  ).toBeLessThan(0.001);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.mouse.move(455, 132);
   await page.mouse.move(742, 175, { steps: 10 });
   await expect(tex).not.toBeVisible();
-  await expect(lens).not.toBeVisible();
 });
 
 test('accessibility automated checks on both pages', async ({ page }) => {
