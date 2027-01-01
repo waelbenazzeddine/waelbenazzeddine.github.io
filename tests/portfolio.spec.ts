@@ -134,11 +134,10 @@ test('home expandable selected work, school logos, CV page & PDF, All works, Lab
   );
   expect(bg).toBe('rgb(3, 3, 4)');
 
-  // Subtle Orion's Belt motif appears once inside the lunar stage, static & decorative.
-  const orion = page.locator('[data-lunar] svg.orion-belt');
-  await expect(orion).toHaveCount(1);
-  await expect(orion).toHaveAttribute('aria-hidden', 'true');
-  await expect(orion.locator('circle')).toHaveCount(6);
+  // Home holds the lunar sphere exclusively and never repeats Orion or secondary-page plates.
+  await expect(page.locator('[data-lunar]')).toHaveCount(1);
+  await expect(page.locator('svg.orion-belt')).toHaveCount(0);
+  await expect(page.locator('[data-plate]')).toHaveCount(0);
 
   // All 3 school logos render and decode cleanly inside Academic journey.
   const schoolLogos = page.locator('.education .school-logo img');
@@ -213,6 +212,20 @@ test('home expandable selected work, school logos, CV page & PDF, All works, Lab
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Curriculum Vitae',
   );
+  // Orion's Belt plate is exclusive to CV, decorative, and decodes cleanly.
+  const orionPlate = page.locator('[data-plate="orion"]');
+  await expect(orionPlate).toHaveCount(1);
+  await expect(orionPlate).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('[data-lunar]')).toHaveCount(0);
+  await expect
+    .poll(() =>
+      orionPlate
+        .locator('img')
+        .evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+    )
+    .toBe(true);
   await expect(page.locator('.cv-page .school-mark img')).toHaveCount(3);
   await expect(page.locator('main')).toContainText('ENSAI');
   await expect(page.locator('main')).toContainText(
@@ -261,6 +274,20 @@ test('home expandable selected work, school logos, CV page & PDF, All works, Lab
       .getByRole('link', { name: 'All works' }),
   ).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.published .project-card')).toHaveCount(1);
+  // Orbital mechanics plate is exclusive to All works, decorative, and decodes cleanly.
+  const orbitalPlate = page.locator('[data-plate="orbital"]');
+  await expect(orbitalPlate).toHaveCount(1);
+  await expect(orbitalPlate).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('[data-lunar]')).toHaveCount(0);
+  await expect
+    .poll(() =>
+      orbitalPlate
+        .locator('img')
+        .evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+    )
+    .toBe(true);
   await expect(page.locator('.incoming-name')).toHaveText([
     'Unspoil',
     'PISA',
@@ -308,6 +335,20 @@ test('home expandable selected work, school logos, CV page & PDF, All works, Lab
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Laboratory',
   );
+  // Analytical loss landscape plate is exclusive to Laboratory, decorative, and decodes cleanly.
+  const landscapePlate = page.locator('[data-plate="landscape"]');
+  await expect(landscapePlate).toHaveCount(1);
+  await expect(landscapePlate).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('[data-lunar]')).toHaveCount(0);
+  await expect
+    .poll(() =>
+      landscapePlate
+        .locator('.plate-primary img')
+        .evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+    )
+    .toBe(true);
   await expect(page.locator('main')).toContainText('Incoming');
   await expect(page.locator('main a[href^="/laboratory/"]')).toHaveCount(0);
 

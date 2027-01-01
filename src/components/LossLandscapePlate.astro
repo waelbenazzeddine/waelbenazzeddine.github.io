@@ -1,0 +1,91 @@
+---
+interface Props {
+  desktopSrc?: string;
+  desktopAltLightSrc?: string;
+  mobileSrc?: string;
+}
+const {
+  desktopSrc = '/assets/plate-landscape-desktop.webp',
+  desktopAltLightSrc,
+  mobileSrc = '/assets/plate-landscape-mobile.webp',
+} = Astro.props;
+---
+
+<div class="landscape-plate" data-plate="landscape" aria-hidden="true">
+  <picture class="plate-primary">
+    <source media="(max-width: 720px)" srcset={mobileSrc} />
+    <img
+      src={desktopSrc}
+      alt=""
+      width="1480"
+      height="860"
+      decoding="async"
+      fetchpriority="high"
+    />
+  </picture>
+  {desktopAltLightSrc && (
+    <img
+      class="plate-light-shift"
+      src={desktopAltLightSrc}
+      alt=""
+      width="1480"
+      height="860"
+      decoding="async"
+    />
+  )}
+</div>
+<style>
+  .landscape-plate {
+    position: absolute;
+    inset: clamp(110px, 14vw, 175px) 0 auto 0;
+    height: clamp(560px, 64vw, 840px);
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    user-select: none;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 12%,
+      #000 76%,
+      transparent 100%
+    );
+  }
+  .landscape-plate picture,
+  .landscape-plate img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 48%;
+  }
+  .plate-light-shift {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: raking-light-drift 28s ease-in-out infinite;
+  }
+  @keyframes raking-light-drift {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.48;
+    }
+  }
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .plate-light-shift {
+      display: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .landscape-plate {
+      inset: clamp(220px, 52vw, 290px) 0 auto 0;
+      height: clamp(460px, 118vw, 600px);
+    }
+    .landscape-plate img {
+      object-position: 50% 46%;
+    }
+  }
+</style>

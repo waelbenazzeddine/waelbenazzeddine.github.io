@@ -1,0 +1,102 @@
+---
+interface Props {
+  desktopSrc?: string;
+  mobileSrc?: string;
+}
+const {
+  desktopSrc = '/assets/plate-orbital-desktop.webp',
+  mobileSrc = '/assets/plate-orbital-mobile.webp',
+} = Astro.props;
+---
+
+<div class="orbital-plate" data-plate="orbital" aria-hidden="true">
+  <picture>
+    <source media="(max-width: 720px)" srcset={mobileSrc} />
+    <img
+      src={desktopSrc}
+      alt=""
+      width="1920"
+      height="1140"
+      decoding="async"
+      fetchpriority="high"
+    />
+  </picture>
+  <svg
+    class="orbital-beacon"
+    viewBox="0 0 1920 1140"
+    preserveAspectRatio="xMidYMin slice"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <radialGradient id="orbital-beacon-glow">
+        <stop offset="0%" stop-color="#f0f5ff" stop-opacity="0.85" />
+        <stop offset="35%" stop-color="#cdd8ec" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#cdd8ec" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <circle
+      data-beacon-glow
+      cx="1520"
+      cy="310"
+      r="11"
+      fill="url(#orbital-beacon-glow)"
+      opacity="0"
+    />
+    <circle
+      data-beacon-core
+      cx="1520"
+      cy="310"
+      r="2.1"
+      fill="#f5f8ff"
+      opacity="0"
+    />
+  </svg>
+</div>
+<style>
+  .orbital-plate {
+    position: absolute;
+    inset: -32px 0 auto 0;
+    height: min(980px, 108vh);
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    user-select: none;
+  }
+  .orbital-plate picture,
+  .orbital-plate img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+  }
+  .orbital-beacon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 720px) {
+    .orbital-plate {
+      inset: 0 0 auto 0;
+      height: min(620px, 80vh);
+    }
+    .orbital-plate img {
+      object-position: 65% 0%;
+    }
+    .orbital-beacon {
+      display: none;
+    }
+  }
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .orbital-beacon {
+      display: none;
+    }
+  }
+</style>
+<script>
+  import { initOrbitalBeacon } from '../lib/effects/orbital';
+  const root = document.querySelector<HTMLElement>('[data-plate="orbital"]');
+  if (root) initOrbitalBeacon(root);
+</script>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import LossLandscapePlate from '../../components/LossLandscapePlate.astro';
 import ScrambleLink from '../../components/ScrambleLink.astro';
 import { selectPublishedExperiments } from '../../lib/content';
 import { getCollection } from 'astro:content';
@@ -13,48 +14,57 @@ const experiments = selectPublishedExperiments(
   title="Laboratory | Wael Benazzeddine"
   description="Small interactive studies in optimization and orbital mechanics — incoming."
 >
-  <section class="wrap lab-page" aria-labelledby="lab-title">
-    <header class="page-head">
-      <div class="lab-heading">
-        <h1 id="lab-title">Laboratory</h1>
-        {experiments.length === 0 && <p class="small status">Incoming</p>}
-      </div>
-    </header>
-
-    <div class="lab-body rule">
-      {experiments.length === 0 ? (
-        <div class="lab-incoming">
-          <p class="lab-description">
-            I'd like to use this space for smaller experiments that don't need a
-            full project of their own, starting with visual explorations of
-            optimization and orbital mechanics. Nothing is published here yet.
-          </p>
-          <div class="lab-actions">
-            <ScrambleLink href="/works/" label="All works" />
-            <ScrambleLink href="/" label="Back home" arrow="↖" />
-          </div>
+  <div class="page-stage">
+    <LossLandscapePlate desktopAltLightSrc="/assets/plate-landscape-light2-desktop.webp" />
+    <section class="wrap lab-page" aria-labelledby="lab-title">
+      <header class="page-head">
+        <div class="lab-heading">
+          <h1 id="lab-title">Laboratory</h1>
+          {experiments.length === 0 && <p class="small status">Incoming</p>}
         </div>
-      ) : (
-        <ul class="lab-list">
-          {experiments.map((experiment) => (
-            <li>
-              <a href={'/laboratory/' + experiment.id + '/'}>
-                <span class="exp-title">{experiment.data.title}</span>
-                {experiment.data.summary && (
-                  <p class="exp-summary">{experiment.data.summary}</p>
-                )}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  </section>
+      </header>
+
+      <div class="lab-body rule">
+        {experiments.length === 0 ? (
+          <div class="lab-incoming">
+            <p class="lab-description">
+              I'd like to use this space for smaller experiments that don't need
+              a full project of their own, starting with visual explorations of
+              optimization and orbital mechanics. Nothing is published here yet.
+            </p>
+            <div class="lab-actions">
+              <ScrambleLink href="/works/" label="All works" />
+              <ScrambleLink href="/" label="Back home" arrow="↖" />
+            </div>
+          </div>
+        ) : (
+          <ul class="lab-list">
+            {experiments.map((experiment) => (
+              <li>
+                <a href={'/laboratory/' + experiment.id + '/'}>
+                  <span class="exp-title">{experiment.data.title}</span>
+                  {experiment.data.summary && (
+                    <p class="exp-summary">{experiment.data.summary}</p>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  </div>
 </Base>
 <style>
+  .page-stage {
+    position: relative;
+    overflow-x: clip;
+  }
   .lab-page {
+    position: relative;
+    z-index: 1;
     padding-top: clamp(32px, 5vw, 76px);
-    min-height: 46vh;
+    min-height: clamp(660px, 80vh, 900px);
   }
   .page-head {
     padding-bottom: clamp(28px, 4vw, 48px);

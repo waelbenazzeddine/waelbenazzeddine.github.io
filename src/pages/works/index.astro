@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import OrbitalPlate from '../../components/OrbitalPlate.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { partitionCatalogProjects } from '../../lib/content';
 import { getCollection } from 'astro:content';
@@ -13,48 +14,57 @@ const { published, incoming } = partitionCatalogProjects(
   title="All works | Wael Benazzeddine"
   description="Published projects and incoming work in statistics, machine learning and mathematical computing."
 >
-  <section class="wrap works-page" aria-labelledby="works-title">
-    <header class="page-head">
-      <h1 id="works-title">All works</h1>
-      <p class="lead">
-        Projects I've written up, followed by work I haven't published yet.
-      </p>
-    </header>
+  <div class="page-stage">
+    <OrbitalPlate />
+    <section class="wrap works-page" aria-labelledby="works-title">
+      <header class="page-head">
+        <h1 id="works-title">All works</h1>
+        <p class="lead">
+          Projects I've written up, followed by work I haven't published yet.
+        </p>
+      </header>
 
-    {published.length > 0 && (
-      <section class="published rule" aria-labelledby="published-title">
-        <div class="section-label">
-          <h2 id="published-title">Published</h2>
-        </div>
-        <div class="published-list">
-          {published.map((project, i) => (
-            <div class:list={['published-item', { 'item-rule': i > 0 }]}>
-              <ProjectCard project={project} first={i === 0} />
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
+      {published.length > 0 && (
+        <section class="published rule" aria-labelledby="published-title">
+          <div class="section-label">
+            <h2 id="published-title">Published</h2>
+          </div>
+          <div class="published-list">
+            {published.map((project, i) => (
+              <div class:list={['published-item', { 'item-rule': i > 0 }]}>
+                <ProjectCard project={project} first={i === 0} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
-    {incoming.length > 0 && (
-      <section class="incoming rule" aria-labelledby="incoming-title">
-        <div class="section-label">
-          <h2 id="incoming-title">Incoming</h2>
-        </div>
-        <ul>
-          {incoming.map((p) => (
-            <li>
-              <strong class="incoming-name">{p.data.title}</strong>
-              {p.data.summary && <p>{p.data.summary}</p>}
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-  </section>
+      {incoming.length > 0 && (
+        <section class="incoming rule" aria-labelledby="incoming-title">
+          <div class="section-label">
+            <h2 id="incoming-title">Incoming</h2>
+          </div>
+          <ul>
+            {incoming.map((p) => (
+              <li>
+                <strong class="incoming-name">{p.data.title}</strong>
+                {p.data.summary && <p>{p.data.summary}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </section>
+  </div>
 </Base>
 <style>
+  .page-stage {
+    position: relative;
+    overflow-x: clip;
+  }
   .works-page {
+    position: relative;
+    z-index: 1;
     padding-top: clamp(32px, 5vw, 76px);
   }
   .page-head {

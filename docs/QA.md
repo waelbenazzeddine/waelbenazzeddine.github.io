@@ -46,6 +46,15 @@ Started from `main` commit `f84c0a2` (preserving all rights notices, AI crawler 
 - **School logos & enriched profile:** Added official dark-mode adapted emblems for HKU, ENSAI, and Lycée Paul Cézanne next to the three schools on Home and `/cv/`. Updated About, Academic journey, and incoming summaries with verified English terminology from Wael's CV and LinkedIn while keeping the Year 1 academic ranking off public HTML pages.
 - **Automated checks:** `npm run check` (27 files, 0 errors/warnings/hints), `npm run lint`, `npm run build` (6 static pages; sitemap includes `/`, `/works/`, `/cv/`, `/laboratory/`, `/projects/taharri/`), and 18/18 Playwright tests covering `/cv/`, PDF HTTP 200 & metadata sanitization, Year 1 ranking display, clean Technical skills & Languages certification scores (`TOEIC 990/990`, `IELTS 7.5`), collapsed/expanded Selected work with 360° emblem rotation (and no-JS expansion), all 3 school logos, click-triggered radial fluid halo & idle return, 7 responsive widths (320–1920 px across 4 routes), and axe WCAG A/AA/2.1/2.2 across all 5 public pages.
 
+## Visual iteration 7 — secondary-page art direction quartet & rail/fluid refinement
+
+- **Reactive rails & fluid handoff:** Doubled resting (`16 px`) and peak (`74 px` inside an `80 px` canvas) rail tick lengths, tripled proximity radius (`435 px`), and eliminated abrupt fluid wiping upon entering the top/bottom 80 px rail zones so active plumes fade naturally while stopping new momentum injection.
+- **Quartet artistic identity:** Removed Orion dots from Home so the Moon remains exclusive to `/` (*matter & volume*), and added three independent, reproducible RGBA WebP plates (`scripts/generate-plates.py`) for secondary routes with zero new WebGL engines:
+  - `/works/` (*Orbital mechanics*): `OrbitalPlate.astro` + whisper-slow Keplerian ephemeris marker (`orbital.ts`, desktop-only, `prefers-reduced-motion` safe).
+  - `/cv/` (*Orion's Belt*): `OrionPlate.astro` static J2000 Moffat optical plate with dedicated mobile dark-sky band above `Curriculum Vitae`.
+  - `/laboratory/` (*Loss landscape*): `LossLandscapePlate.astro` ray-marched oblique hybrid relief + selective contours of explicit non-convex $L(x, y)$ with subtle CSS-only desktop raking-light crossfade; Laboratory stays Incoming.
+- **Automated & visual verification:** Inspected 2+ full-page compositions per secondary route (and all 3 Laboratory approaches: Topography, 3D Relief, Hybrid) on real site content at desktop and mobile, verified all 4 pages side-by-side on desktop (1440 px) and mobile (390 px), verified responsive layouts at 320, 375, 390, 768, 1024, 1440, and 1920 px, verified fluid cohabitation without foreground distortion, and confirmed all 18 Playwright tests + axe WCAG checks pass cleanly.
+
 ## Release gate
 
 Main pushes publish after successful build and tests once GitHub Pages is configured to GitHub Actions. The portfolio should be checked at its public URL after the deployment completes. The owner has authorized the publication; the actual text remains editable and no unapproved CV or email has been published.

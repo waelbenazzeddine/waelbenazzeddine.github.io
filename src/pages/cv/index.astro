@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import OrionPlate from '../../components/OrionPlate.astro';
 import ScrambleLink from '../../components/ScrambleLink.astro';
 import { profile } from '../../data/profile';
 import { cv } from '../../data/cv';
@@ -9,12 +10,187 @@ import { cv } from '../../data/cv';
   title="Curriculum Vitae | Wael Benazzeddine"
   description="Curriculum vitae of Wael Benazzeddine — MSc in Statistics, Data Science & Engineering at ENSAI, HKU exchange, machine learning and convex optimization."
 >
-  <article class="wrap cv-page" aria-labelledby="cv-title">
-    <header class="page-head">
-      <h1 id="cv-title">Curriculum Vitae</h1>
-      <p class="lead">{cv.summary}</p>
-      <div class="cv-actions">
-        {profile.cvPdf && (
+  <div class="page-stage">
+    <OrionPlate />
+    <article class="wrap cv-page" aria-labelledby="cv-title">
+      <header class="page-head">
+        <h1 id="cv-title">Curriculum Vitae</h1>
+        <p class="lead">{cv.summary}</p>
+        <div class="cv-actions">
+          {profile.cvPdf && (
+            <ScrambleLink
+              href={profile.cvPdf}
+              label="Download PDF"
+              arrow="↘"
+              variant="outline"
+              download="Wael_Benazzeddine_Resume_EN.pdf"
+            />
+          )}
+          {profile.email && (
+            <ScrambleLink href={'mailto:' + profile.email} label="Email" />
+          )}
+          <ScrambleLink href={profile.linkedin} label="LinkedIn" />
+          <ScrambleLink href={profile.github} label="GitHub" />
+        </div>
+      </header>
+
+      <section class="cv-section rule" aria-labelledby="cv-education">
+        <div class="section-label">
+          <h2 id="cv-education">Education</h2>
+        </div>
+        <ol class="cv-entries">
+          {cv.education.map((edu) => (
+            <li class="edu-entry">
+              <div class="school-mark">
+                <img
+                  src={edu.logo}
+                  alt={edu.logoAlt}
+                  width="44"
+                  height="44"
+                  decoding="async"
+                />
+              </div>
+              <div class="entry-body">
+                <div class="entry-head">
+                  <div>
+                    <h3>{edu.institution}</h3>
+                    <p class="entry-sub">
+                      {edu.subtitle} · {edu.location}
+                    </p>
+                  </div>
+                  <span class="small period">{edu.period}</span>
+                </div>
+                {edu.highlights.length > 0 && (
+                  <ul class="bullets">
+                    {edu.highlights.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+                {edu.coursework && (
+                  <p class="coursework">
+                    <span class="coursework-label">
+                      {edu.courseworkLabel ?? 'Coursework'}:
+                    </span>{' '}
+                    {edu.coursework}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="cv-section rule" aria-labelledby="cv-projects">
+        <div class="section-label">
+          <h2 id="cv-projects">Research &amp; technical projects</h2>
+        </div>
+        <ol class="cv-entries">
+          {cv.projects.map((project) => (
+            <li class="cv-entry">
+              <div class="entry-head">
+                <h3>
+                  {project.href ? (
+                    <a href={project.href} class="entry-link">
+                      {project.title}
+                    </a>
+                  ) : (
+                    project.title
+                  )}
+                </h3>
+                <span class="small period">{project.period}</span>
+              </div>
+              {project.note && <p class="entry-note">{project.note}</p>}
+              <ul class="bullets">
+                {project.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+              {project.href && (
+                <div class="entry-action">
+                  <ScrambleLink href={project.href} label="View project" />
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="cv-section rule" aria-labelledby="cv-experience">
+        <div class="section-label">
+          <h2 id="cv-experience">Experience</h2>
+        </div>
+        <ol class="cv-entries">
+          {cv.experience.map((exp) => (
+            <li class="cv-entry">
+              <div class="entry-head">
+                <div>
+                  <h3>
+                    {exp.role} — {exp.organization}
+                  </h3>
+                  <p class="entry-sub">{exp.location}</p>
+                </div>
+                <span class="small period">{exp.period}</span>
+              </div>
+              <ul class="bullets">
+                {exp.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="cv-section rule" aria-labelledby="cv-skills">
+        <div class="section-label">
+          <h2 id="cv-skills">Technical skills</h2>
+        </div>
+        <div class="skills-groups">
+          {cv.skills.map((group) => (
+            <div class="skill-row">
+              <h3 class="group-label">{group.label}</h3>
+              <ul class="skill-items">
+                {group.items.map((item) => (
+                  <li>
+                    <span class="skill-name">{item.name}</span>
+                    {item.detail && (
+                      <span class="skill-detail">{item.detail}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="cv-section rule" aria-labelledby="cv-languages">
+        <div class="section-label">
+          <h2 id="cv-languages">Languages</h2>
+        </div>
+        <ul class="lang-list">
+          {cv.languages.map((lang) => (
+            <li class="lang-row">
+              <div class="lang-main">
+                <span class="lang-name">{lang.name}</span>
+                <span class="small lang-level">{lang.level}</span>
+              </div>
+              {lang.certifications && lang.certifications.length > 0 && (
+                <div class="lang-certs">
+                  {lang.certifications.map((cert) => (
+                    <span class="cert-score">{cert}</span>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {profile.cvPdf && (
+        <div class="cv-bottom rule">
+          <p class="small">Full one-page PDF</p>
           <ScrambleLink
             href={profile.cvPdf}
             label="Download PDF"
@@ -22,185 +198,19 @@ import { cv } from '../../data/cv';
             variant="outline"
             download="Wael_Benazzeddine_Resume_EN.pdf"
           />
-        )}
-        {profile.email && (
-          <ScrambleLink href={'mailto:' + profile.email} label="Email" />
-        )}
-        <ScrambleLink href={profile.linkedin} label="LinkedIn" />
-        <ScrambleLink href={profile.github} label="GitHub" />
-      </div>
-    </header>
-
-    <section class="cv-section rule" aria-labelledby="cv-education">
-      <div class="section-label">
-        <h2 id="cv-education">Education</h2>
-      </div>
-      <ol class="cv-entries">
-        {cv.education.map((edu) => (
-          <li class="edu-entry">
-            <div class="school-mark">
-              <img
-                src={edu.logo}
-                alt={edu.logoAlt}
-                width="44"
-                height="44"
-                decoding="async"
-              />
-            </div>
-            <div class="entry-body">
-              <div class="entry-head">
-                <div>
-                  <h3>{edu.institution}</h3>
-                  <p class="entry-sub">
-                    {edu.subtitle} · {edu.location}
-                  </p>
-                </div>
-                <span class="small period">{edu.period}</span>
-              </div>
-              {edu.highlights.length > 0 && (
-                <ul class="bullets">
-                  {edu.highlights.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              )}
-              {edu.coursework && (
-                <p class="coursework">
-                  <span class="coursework-label">
-                    {edu.courseworkLabel ?? 'Coursework'}:
-                  </span>{' '}
-                  {edu.coursework}
-                </p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section class="cv-section rule" aria-labelledby="cv-projects">
-      <div class="section-label">
-        <h2 id="cv-projects">Research &amp; technical projects</h2>
-      </div>
-      <ol class="cv-entries">
-        {cv.projects.map((project) => (
-          <li class="cv-entry">
-            <div class="entry-head">
-              <h3>
-                {project.href ? (
-                  <a href={project.href} class="entry-link">
-                    {project.title}
-                  </a>
-                ) : (
-                  project.title
-                )}
-              </h3>
-              <span class="small period">{project.period}</span>
-            </div>
-            {project.note && <p class="entry-note">{project.note}</p>}
-            <ul class="bullets">
-              {project.bullets.map((bullet) => (
-                <li>{bullet}</li>
-              ))}
-            </ul>
-            {project.href && (
-              <div class="entry-action">
-                <ScrambleLink href={project.href} label="View project" />
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section class="cv-section rule" aria-labelledby="cv-experience">
-      <div class="section-label">
-        <h2 id="cv-experience">Experience</h2>
-      </div>
-      <ol class="cv-entries">
-        {cv.experience.map((exp) => (
-          <li class="cv-entry">
-            <div class="entry-head">
-              <div>
-                <h3>
-                  {exp.role} — {exp.organization}
-                </h3>
-                <p class="entry-sub">{exp.location}</p>
-              </div>
-              <span class="small period">{exp.period}</span>
-            </div>
-            <ul class="bullets">
-              {exp.bullets.map((bullet) => (
-                <li>{bullet}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section class="cv-section rule" aria-labelledby="cv-skills">
-      <div class="section-label">
-        <h2 id="cv-skills">Technical skills</h2>
-      </div>
-      <div class="skills-groups">
-        {cv.skills.map((group) => (
-          <div class="skill-row">
-            <h3 class="group-label">{group.label}</h3>
-            <ul class="skill-items">
-              {group.items.map((item) => (
-                <li>
-                  <span class="skill-name">{item.name}</span>
-                  {item.detail && (
-                    <span class="skill-detail">{item.detail}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section class="cv-section rule" aria-labelledby="cv-languages">
-      <div class="section-label">
-        <h2 id="cv-languages">Languages</h2>
-      </div>
-      <ul class="lang-list">
-        {cv.languages.map((lang) => (
-          <li class="lang-row">
-            <div class="lang-main">
-              <span class="lang-name">{lang.name}</span>
-              <span class="small lang-level">{lang.level}</span>
-            </div>
-            {lang.certifications && lang.certifications.length > 0 && (
-              <div class="lang-certs">
-                {lang.certifications.map((cert) => (
-                  <span class="cert-score">{cert}</span>
-                ))}
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    {profile.cvPdf && (
-      <div class="cv-bottom rule">
-        <p class="small">Full one-page PDF</p>
-        <ScrambleLink
-          href={profile.cvPdf}
-          label="Download PDF"
-          arrow="↘"
-          variant="outline"
-          download="Wael_Benazzeddine_Resume_EN.pdf"
-        />
-      </div>
-    )}
-  </article>
+        </div>
+      )}
+    </article>
+  </div>
 </Base>
 <style>
+  .page-stage {
+    position: relative;
+    overflow-x: clip;
+  }
   .cv-page {
+    position: relative;
+    z-index: 1;
     padding-top: clamp(32px, 5vw, 76px);
   }
   .page-head {
@@ -441,6 +451,11 @@ import { cv } from '../../data/cv';
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
+  }
+  @media (max-width: 1020px) {
+    .cv-page {
+      padding-top: clamp(112px, 16vw, 138px);
+    }
   }
   @media (max-width: 720px) {
     .cv-section {

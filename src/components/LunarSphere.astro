@@ -2,32 +2,6 @@
   <div class="field" aria-hidden="true"></div>
   <div class="orbit orbit-one" aria-hidden="true"></div>
   <div class="orbit orbit-two" aria-hidden="true"></div>
-  <!-- Orion's Belt (Alnitak, Alnilam, Mintaka), relative J2000 sky offsets -->
-  <svg
-    class="orion-belt"
-    viewBox="0 0 88 68"
-    width="88"
-    height="68"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <defs>
-      <radialGradient id="orion-glow">
-        <stop offset="0%" stop-color="#e8f0fc" stop-opacity="0.46" />
-        <stop offset="42%" stop-color="#b8cce8" stop-opacity="0.14" />
-        <stop offset="100%" stop-color="#b8cce8" stop-opacity="0" />
-      </radialGradient>
-    </defs>
-    <!-- Alnitak (ζ Ori, mag 1.77) -->
-    <circle cx="14.4" cy="53.3" r="6.8" fill="url(#orion-glow)" />
-    <circle cx="14.4" cy="53.3" r="1.45" fill="#e5eefb" fill-opacity="0.92" />
-    <!-- Alnilam (ε Ori, mag 1.69) -->
-    <circle cx="44" cy="34" r="8.2" fill="url(#orion-glow)" />
-    <circle cx="44" cy="34" r="1.7" fill="#f1f6ff" fill-opacity="0.98" />
-    <!-- Mintaka (δ Ori, mag 2.23) -->
-    <circle cx="71.3" cy="10.5" r="5.6" fill="url(#orion-glow)" />
-    <circle cx="71.3" cy="10.5" r="1.2" fill="#d7e4f7" fill-opacity="0.82" />
-  </svg>
   <div class="disc">
     <img
       class="poster"
@@ -83,15 +57,6 @@
     width: 86%;
     height: 32%;
     border-color: #6f737c31;
-  }
-  .orion-belt {
-    position: absolute;
-    top: 7%;
-    right: 5%;
-    width: clamp(58px, 6.4vw, 86px);
-    height: auto;
-    pointer-events: none;
-    z-index: 2;
   }
   .disc {
     position: relative;
@@ -172,11 +137,6 @@
     .motion {
       bottom: 2%;
       right: 0;
-    }
-    .orion-belt {
-      top: 5%;
-      right: 3%;
-      width: clamp(52px, 14vw, 72px);
     }
   }
 </style>
