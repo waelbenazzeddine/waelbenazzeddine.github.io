@@ -16,6 +16,7 @@ Disallow: /index.html
 Disallow: /404.html
 Disallow: /projects
 Disallow: /works
+Disallow: /cv
 Disallow: /laboratory
 Disallow: /_astro/
 Disallow: /assets/

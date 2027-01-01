@@ -28,10 +28,8 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
           arrow="↘"
           variant="outline"
         />
-        <ScrambleLink
-          href={profile.cv ?? profile.github}
-          label={profile.cv ? 'View CV' : 'GitHub'}
-        />
+        {profile.cv && <ScrambleLink href={profile.cv} label="View CV" />}
+        <ScrambleLink href={profile.github} label="GitHub" />
       </div>
     </div>
     <LunarSphere />
@@ -47,10 +45,22 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
         <h3>Academic journey</h3>
         <ol>
           {profile.education.map((item) => (
-            <li>
-              <span class="date">{item.date}</span>
-              <strong>{item.institution}</strong>
-              <span class="detail">{item.detail}</span>
+            <li class="edu-item">
+              <div class="school-logo">
+                <img
+                  src={item.logo}
+                  alt={item.logoAlt}
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="edu-copy">
+                <span class="date">{item.date}</span>
+                <strong>{item.institution}</strong>
+                <span class="detail">{item.detail}</span>
+              </div>
             </li>
           ))}
         </ol>
@@ -58,9 +68,11 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
     </section>
     <section id="work" class="work" aria-labelledby="work-title">
       <h2 id="work-title">Selected work</h2>
-      {featured.map((project, i) => (
-        <ProjectCard project={project} first={i === 0} />
-      ))}
+      <div class="selected-list">
+        {featured.map((project, i) => (
+          <ProjectCard project={project} first={i === 0} collapsible />
+        ))}
+      </div>
       <div class="catalog-link rule">
         <p>I keep incoming projects and the full archive on a separate page.</p>
         <ScrambleLink href="/works/" label="All works" />
@@ -108,12 +120,12 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 22px;
+    gap: 16px 24px;
     margin-top: 25px;
   }
   .portfolio {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.65fr);
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.58fr);
     padding-top: clamp(36px, 5vw, 65px);
     padding-bottom: clamp(38px, 5vw, 70px);
     gap: clamp(30px, 5vw, 80px);
@@ -136,7 +148,7 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
     margin-bottom: 17px;
   }
   .about p {
-    font-size: clamp(1rem, 1.32vw, 1.15rem);
+    font-size: clamp(1rem, 1.24vw, 1.1rem);
     line-height: 1.67;
     color: var(--paper);
     margin-bottom: 16px;
@@ -145,7 +157,7 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
     color: var(--muted);
     line-height: 1.55;
     margin-top: 10px;
-    max-width: 48ch;
+    max-width: 52ch;
     font-size: 0.94rem;
   }
   .education {
@@ -157,33 +169,58 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
   }
   ol {
     padding: 0;
-    margin: 18px 0 0;
+    margin: 20px 0 0;
     list-style: none;
-  }
-  ol li {
     display: grid;
-    gap: 1px;
-    margin-bottom: 22px;
+    gap: 22px;
+  }
+  .edu-item {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .school-logo {
+    width: 44px;
+    height: 44px;
+    background: var(--deep);
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    margin-top: 2px;
+  }
+  .school-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .edu-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
   }
   .date {
-    font: 400 0.78rem/1.7 var(--mono);
+    font: 400 0.78rem/1.6 var(--mono);
     color: var(--muted);
   }
-  ol strong {
+  .edu-copy strong {
     font-weight: 600;
     font-size: 1.02rem;
-    line-height: 1.5;
+    line-height: 1.45;
   }
   .detail {
     color: var(--muted);
-    font-size: 0.91rem;
+    font-size: 0.9rem;
     line-height: 1.5;
   }
   .work h2 {
-    margin-bottom: 0;
+    margin-bottom: 22px;
+  }
+  .selected-list {
+    display: grid;
   }
   .catalog-link {
-    margin-top: 34px;
     padding-top: 24px;
     display: flex;
     align-items: baseline;
@@ -222,7 +259,7 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
     }
     .hero-actions {
       margin-top: 20px;
-      gap: 16px;
+      gap: 12px 18px;
     }
     .portfolio {
       grid-template-columns: 1fr;
@@ -245,7 +282,6 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
       padding-top: 24px;
     }
     .catalog-link {
-      margin-top: 28px;
       padding-top: 20px;
     }
   }
@@ -255,7 +291,7 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
       letter-spacing: -0.06em;
     }
     .hero-actions {
-      gap: 10px;
+      gap: 10px 14px;
     }
   }
 </style>

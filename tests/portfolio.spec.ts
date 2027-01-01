@@ -107,8 +107,9 @@ test('featured selection is independent from published catalog status', () => {
   ).toEqual(['pub-exp-a', 'pub-exp-b']);
 });
 
-test('home, All works, Laboratory, project warning, Orion motif and obsidian background', async ({
+test('home expandable selected work, school logos, CV page & PDF, All works, Laboratory, Orion and obsidian background', async ({
   page,
+  request,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -134,16 +135,99 @@ test('home, All works, Laboratory, project warning, Orion motif and obsidian bac
   await expect(orion).toHaveAttribute('aria-hidden', 'true');
   await expect(orion.locator('circle')).toHaveCount(6);
 
+  // All 3 school logos render and decode cleanly inside Academic journey.
+  const schoolLogos = page.locator('.education .school-logo img');
+  await expect(schoolLogos).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    const logo = schoolLogos.nth(i);
+    await logo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        logo.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
+  }
+
   // Home keeps Selected work distinct from full catalog & Laboratory.
   await expect(page.locator('#work .project-card')).toHaveCount(1);
-  await expect(page.locator('#work')).toContainText('Taharri');
   await expect(page.locator('.incoming-name')).toHaveCount(0);
   await expect(page.locator('#laboratory')).toHaveCount(0);
   await expect(page.locator('nav a[href*="#laboratory"]')).toHaveCount(0);
 
+  // Selected work starts collapsed: logo, title & subtitle visible; body hidden.
+  const disclosure = page.locator('#work details.project-disclosure').first();
+  await expect(disclosure).not.toHaveAttribute('open', '');
+  const taharriLogo = disclosure.locator('summary .project-logo img');
+  await expect(taharriLogo).toBeVisible();
+  await expect(disclosure.locator('summary')).toContainText('Taharri');
+  await expect(disclosure.locator('summary')).toContainText(
+    'Estimating missed zakat',
+  );
+  await expect(disclosure.locator('.disclosure-body')).toBeHidden();
+
+  // Clicking expands to reveal description, View project link, and real screenshot.
+  await disclosure.locator('summary').click();
+  await expect(disclosure).toHaveAttribute('open', '');
+  await expect(disclosure.locator('.disclosure-body')).toBeVisible();
+  await expect(disclosure.locator('.description')).toBeVisible();
+  await expect(
+    disclosure.getByRole('link', { name: 'View project', exact: true }),
+  ).toBeVisible();
+  const homeShot = disclosure.locator('.project-media img');
+  await homeShot.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      homeShot.evaluate(
+        (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
+
   // Hero anchor still navigates smoothly to Selected work.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('link', { name: 'Explore my work' }).click();
   await expect(page).toHaveURL(/#work$/);
+
+  // Navigate to dedicated CV page via nav and verify sections, school logos, and PDF download.
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'CV', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/cv\/$/);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'CV', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Curriculum Vitae',
+  );
+  await expect(page.locator('.cv-page .school-mark img')).toHaveCount(3);
+  await expect(page.locator('main')).toContainText('ENSAI');
+  await expect(page.locator('main')).toContainText(
+    'The University of Hong Kong (HKU)',
+  );
+  await expect(page.locator('main')).toContainText('Lycée Paul Cézanne');
+  await expect(page.locator('main')).toContainText('Théorème Réussite');
+  await expect(page.locator('main')).toContainText('TOEIC 990/990');
+  await expect(page.locator('main')).not.toContainText(/ranked 2nd/i);
+
+  const pdfLink = page.getByRole('link', { name: 'Download PDF' }).first();
+  await expect(pdfLink).toHaveAttribute(
+    'href',
+    '/assets/Wael_Benazzeddine_Resume_EN.pdf',
+  );
+  await expect(pdfLink).toHaveAttribute(
+    'download',
+    'Wael_Benazzeddine_Resume_EN.pdf',
+  );
+  const pdfRes = await request.get('/assets/Wael_Benazzeddine_Resume_EN.pdf');
+  expect(pdfRes.status()).toBe(200);
+  const pdfBytes = await pdfRes.body();
+  expect(pdfBytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+  expect(pdfBytes.includes(Buffer.from('MBZUAI'))).toBe(false);
 
   // Navigate to dedicated All works page via nav.
   await page
@@ -162,7 +246,6 @@ test('home, All works, Laboratory, project warning, Orion motif and obsidian bac
     'PISA',
     'Composites',
   ]);
-  // Incoming entries have no misleading detail links.
   await expect(page.locator('.incoming a')).toHaveCount(0);
 
   // Reload & verify direct load works.
@@ -179,7 +262,6 @@ test('home, All works, Laboratory, project warning, Orion motif and obsidian bac
     'href',
     'https://waelbenazzeddine.github.io/taharri/',
   );
-  // Warning appears visually above the external Open Taharri link.
   const warnBox = await warning.boundingBox();
   const openBox = await openLink.boundingBox();
   expect(warnBox!.y).toBeLessThan(openBox!.y);
@@ -240,7 +322,7 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
-    for (const path of ['/', '/works/', '/laboratory/']) {
+    for (const path of ['/', '/works/', '/cv/', '/laboratory/']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const dims = await page.evaluate(() => ({
@@ -255,7 +337,9 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     }
 
     await page.goto('/');
-    const image = page.locator('.project-media img');
+    const disclosure = page.locator('#work details.project-disclosure').first();
+    await disclosure.locator('summary').click();
+    const image = disclosure.locator('.project-media img');
     await image.scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
@@ -268,7 +352,7 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
-test('reduced motion and no JS keep usable navigation and content', async ({
+test('reduced motion and no JS keep usable navigation, expandable selected work, and CV', async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -279,10 +363,24 @@ test('reduced motion and no JS keep usable navigation and content', async ({
   await pg.goto('/');
   await expect(pg.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(pg.locator('.poster')).toBeVisible();
+
+  // Native details disclosure expands cleanly even with JavaScript disabled.
+  const disclosure = pg.locator('#work details.project-disclosure').first();
+  await disclosure.locator('summary').click();
+  await expect(disclosure).toHaveAttribute('open', '');
+  await disclosure
+    .getByRole('link', { name: 'View project', exact: true })
+    .click();
+  await expect(pg.getByRole('note')).toBeVisible();
+
+  await pg.getByRole('link', { name: 'CV', exact: true }).first().click();
+  await expect(pg).toHaveURL(/\/cv\/$/);
+  await expect(
+    pg.getByRole('link', { name: 'Download PDF' }).first(),
+  ).toBeVisible();
+
   await pg.getByRole('link', { name: 'All works' }).first().click();
   await expect(pg).toHaveURL(/\/works\/$/);
-  await pg.getByRole('link', { name: 'View project', exact: true }).click();
-  await expect(pg.getByRole('note')).toBeVisible();
   await pg.getByRole('link', { name: 'Laboratory' }).click();
   await expect(pg).toHaveURL(/\/laboratory\/$/);
   await expect(pg.locator('main')).toContainText('Incoming');
@@ -463,9 +561,17 @@ test('fluid moves behind typography without refracting it and clears at rest', a
   await expect(tex).not.toBeVisible();
 });
 
-test('accessibility automated checks on all four pages', async ({ page }) => {
+test('accessibility automated checks on all five public pages', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['/', '/works/', '/laboratory/', '/projects/taharri/']) {
+  for (const path of [
+    '/',
+    '/works/',
+    '/cv/',
+    '/laboratory/',
+    '/projects/taharri/',
+  ]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -478,6 +584,7 @@ test('only published pages exist in output, sitemap and rights signals remain in
   const sitemap = await fs.readFile('dist/sitemap-0.xml', 'utf8');
   expect(sitemap).toContain('https://waelbenazzeddine.github.io/');
   expect(sitemap).toContain('/works/');
+  expect(sitemap).toContain('/cv/');
   expect(sitemap).toContain('/laboratory/');
   expect(sitemap).toContain('/projects/taharri/');
   expect(sitemap).not.toContain('/404/');
@@ -492,9 +599,11 @@ test('only published pages exist in output, sitemap and rights signals remain in
   // Verify rights & AI crawler reservation files remain published intact.
   const robots = await fs.readFile('dist/robots.txt', 'utf8');
   expect(robots).toContain('Disallow: /works');
+  expect(robots).toContain('Disallow: /cv');
   expect(robots).toContain('Disallow: /laboratory');
   const tdm = await fs.readFile('dist/.well-known/tdmrep.json', 'utf8');
   expect(tdm).toContain('"/works"');
+  expect(tdm).toContain('"/cv"');
   expect(tdm).toContain('"/laboratory"');
   await expect(fs.access('dist/rights.txt')).resolves.toBeUndefined();
   await expect(fs.access('dist/llms.txt')).resolves.toBeUndefined();

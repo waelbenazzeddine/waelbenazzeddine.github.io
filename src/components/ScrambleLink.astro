@@ -4,11 +4,17 @@ interface Props {
   label: string;
   variant?: 'outline' | 'text';
   arrow?: string;
+  download?: string | boolean;
 }
-const { href, label, variant = 'text', arrow = '↗' } = Astro.props;
+const { href, label, variant = 'text', arrow = '↗', download } = Astro.props;
 ---
 
-<a href={href} class:list={['action', variant]} data-scramble>
+<a
+  href={href}
+  class:list={['action', variant]}
+  download={download}
+  data-scramble
+>
   <span class="action-word">
     <span data-label>{label}</span>
     <span class="alter" aria-hidden="true"></span>

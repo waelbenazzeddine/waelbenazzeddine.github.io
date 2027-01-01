@@ -24,6 +24,10 @@
     "tdm-reservation": 1
   },
   {
+    "location": "/cv",
+    "tdm-reservation": 1
+  },
+  {
     "location": "/laboratory",
     "tdm-reservation": 1
   },

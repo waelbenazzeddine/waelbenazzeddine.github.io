@@ -14,7 +14,8 @@ export async function getStaticPaths() {
 }
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, summary, image, repository, website, warning } = project.data;
+const { title, summary, logo, image, repository, website, warning } =
+  project.data;
 ---
 
 <Base
@@ -25,7 +26,23 @@ const { title, summary, image, repository, website, warning } = project.data;
   <article class="wrap project-page">
     <ScrambleLink href="/works/" label="All works" arrow="↖" />
     <header>
-      <h1>{title}</h1>
+      <div class="title-row">
+        {logo && (
+          <span
+            class="detail-logo"
+            aria-hidden={logo.alt === '' ? 'true' : undefined}
+          >
+            <img
+              src={logo.src}
+              alt={logo.alt}
+              width="52"
+              height="52"
+              decoding="async"
+            />
+          </span>
+        )}
+        <h1>{title}</h1>
+      </div>
       {summary && <p class="lead">{summary}</p>}
     </header>
     {warning && (
@@ -74,9 +91,30 @@ const { title, summary, image, repository, website, warning } = project.data;
     margin-top: 30px;
     margin-bottom: 28px;
   }
-  h1 {
-    font-size: clamp(60px, 8vw, 106px);
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
     margin-bottom: 17px;
+  }
+  .detail-logo {
+    width: clamp(46px, 5vw, 62px);
+    height: clamp(46px, 5vw, 62px);
+    flex-shrink: 0;
+    background: var(--deep);
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    padding: 9px;
+  }
+  .detail-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  h1 {
+    font-size: clamp(54px, 7.6vw, 102px);
+    margin: 0;
   }
   .lead {
     font-size: clamp(1.25rem, 2.1vw, 1.65rem);

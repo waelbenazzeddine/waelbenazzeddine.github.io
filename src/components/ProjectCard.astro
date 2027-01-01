@@ -1,60 +1,250 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import ScrambleLink from './ScrambleLink.astro';
-const { project, first = false } = Astro.props as {
+
+const {
+  project,
+  first = false,
+  collapsible = false,
+} = Astro.props as {
   project: CollectionEntry<'projects'>;
   first?: boolean;
+  collapsible?: boolean;
 };
-const { title, summary, description, image, warning, warningShort } =
+const { title, summary, description, logo, image, warning, warningShort } =
   project.data;
 const href = '/projects/' + project.id + '/';
 ---
 
-<article class:list={['project-card', { featured: first }]}>
-  <h3>
-    <a href={href}>{title}</a>
-  </h3>
-  {summary && <p class="summary">{summary}</p>}
-  {description && <p class="description">{description}</p>}
-  {warning && <p class="review">{warningShort ?? warning}</p>}
-  <ScrambleLink href={href} label="View project" />
-  {image && (
-    <a
-      class="project-media"
-      href={href}
-      aria-label={'View ' + title + ' project'}
-    >
-      <img
-        src={image.src}
-        alt={image.alt}
-        width={image.width}
-        height={image.height}
-        loading="lazy"
-        decoding="async"
-      />
-    </a>
-  )}
-</article>
+{collapsible ? (
+  <article class:list={['project-card', 'is-collapsible', { featured: first }]}>
+    <details class="project-disclosure">
+      <summary class="disclosure-summary">
+        <span class="disclosure-head">
+          <span class="title-group">
+            {logo && (
+              <span
+                class="project-logo"
+                aria-hidden={logo.alt === '' ? 'true' : undefined}
+              >
+                <img
+                  src={logo.src}
+                  alt={logo.alt}
+                  width="38"
+                  height="38"
+                  decoding="async"
+                />
+              </span>
+            )}
+            <span class="disclosure-title">{title}</span>
+          </span>
+          <span class="toggle-mark" aria-hidden="true"></span>
+        </span>
+        {summary && <span class="summary">{summary}</span>}
+      </summary>
+      <div class="disclosure-body">
+        {description && <p class="description">{description}</p>}
+        {warning && <p class="review">{warningShort ?? warning}</p>}
+        <ScrambleLink href={href} label="View project" />
+        {image && (
+          <a
+            class="project-media"
+            href={href}
+            aria-label={'View ' + title + ' project'}
+          >
+            <img
+              src={image.src}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        )}
+      </div>
+    </details>
+  </article>
+) : (
+  <article class:list={['project-card', { featured: first }]}>
+    <div class="title-group">
+      {logo && (
+        <span
+          class="project-logo"
+          aria-hidden={logo.alt === '' ? 'true' : undefined}
+        >
+          <img
+            src={logo.src}
+            alt={logo.alt}
+            width="40"
+            height="40"
+            decoding="async"
+          />
+        </span>
+      )}
+      <h3>
+        <a href={href}>{title}</a>
+      </h3>
+    </div>
+    {summary && <p class="summary">{summary}</p>}
+    {description && <p class="description">{description}</p>}
+    {warning && <p class="review">{warningShort ?? warning}</p>}
+    <ScrambleLink href={href} label="View project" />
+    {image && (
+      <a
+        class="project-media"
+        href={href}
+        aria-label={'View ' + title + ' project'}
+      >
+        <img
+          src={image.src}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    )}
+  </article>
+)}
 <style>
   .project-card {
     padding-top: 21px;
   }
+  .project-card.is-collapsible {
+    padding-top: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .project-disclosure {
+    width: 100%;
+  }
+  .disclosure-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 24px 0;
+    display: grid;
+    gap: 10px;
+    user-select: none;
+  }
+  .disclosure-summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+  }
+  .disclosure-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .project-logo {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: var(--deep);
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    padding: 7px;
+    transition: border-color 0.2s;
+  }
+  .project-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .disclosure-title {
+    font-size: clamp(32px, 3.8vw, 52px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.042em;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .disclosure-summary:hover .disclosure-title {
+    color: var(--accent);
+  }
+  .disclosure-summary:hover .project-logo,
+  .disclosure-summary:hover .toggle-mark {
+    border-color: var(--control);
+  }
+  .toggle-mark {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 1px solid var(--rule);
+    display: grid;
+    place-items: center;
+    transition: border-color 0.2s;
+  }
+  .toggle-mark::before,
+  .toggle-mark::after {
+    content: '';
+    position: absolute;
+    background: var(--muted);
+    transition:
+      transform 0.22s ease,
+      opacity 0.22s ease,
+      background-color 0.2s;
+  }
+  .toggle-mark::before {
+    width: 12px;
+    height: 1px;
+  }
+  .toggle-mark::after {
+    width: 1px;
+    height: 12px;
+  }
+  .disclosure-summary:hover .toggle-mark::before,
+  .disclosure-summary:hover .toggle-mark::after {
+    background: var(--text);
+  }
+  .project-disclosure[open] .toggle-mark::after {
+    transform: rotate(90deg);
+    opacity: 0;
+  }
+  .project-disclosure[open] .disclosure-summary {
+    padding-bottom: 14px;
+  }
+  .disclosure-body {
+    padding-bottom: 24px;
+  }
   h3 {
     font-size: clamp(32px, 3.8vw, 52px);
-    margin-bottom: 8px;
+    margin: 0;
+  }
+  .project-card:not(.is-collapsible) .title-group {
+    margin-bottom: 10px;
   }
   h3 a:hover {
     color: var(--accent);
   }
   .summary {
-    font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+    display: block;
+    font-size: clamp(1.04rem, 1.4vw, 1.24rem);
+    color: var(--paper);
+    line-height: 1.48;
+  }
+  .project-card:not(.is-collapsible) .summary {
     color: var(--text);
-    line-height: 1.45;
   }
   .description {
     color: var(--paper);
-    margin-top: 12px;
+    margin-top: 4px;
     line-height: 1.65;
+  }
+  .project-card:not(.is-collapsible) .description {
+    margin-top: 12px;
   }
   .review {
     margin-top: 8px;
@@ -68,7 +258,7 @@ const href = '/projects/' + project.id + '/';
     overflow: hidden;
     background: #09070b;
   }
-  img {
+  .project-media img {
     width: 100%;
     object-fit: cover;
     aspect-ratio: 16/10;

@@ -32,12 +32,12 @@ Open the URL printed by Astro. Tests run against the built site. The preview is 
 
 ## Maintain the portfolio
 
-- Edit `src/data/profile.ts` for introduction, education, internship status, and contact links. Review the HKU and summer 2027 wording when those dates change.
-- Add a Markdown file in `src/content/projects/` with `title`, `status`, `order`, and optional `featured` (`false` by default). The filename is its stable URL slug. Include a verified summary, image (with dimensions and alternative text), repository/website links and limits when available.
-- `draft` is excluded from public pages; `incoming` appears on `/works/` under Incoming only (no detail route); `published` appears on `/works/` and creates `/projects/<slug>/`. Set `featured: true` on a published project to feature it in Selected work on the home page. Do not put private information in a public Git repository.
+- Edit `src/data/profile.ts` for introduction, education (with school logos), internship status, and contact links. Edit `src/data/cv.ts` for the structured `/cv/` page content and replace `public/assets/Wael_Benazzeddine_Resume_EN.pdf` when updating the downloadable PDF resume. Review the HKU and summer 2027 wording when those dates change.
+- Add a Markdown file in `src/content/projects/` with `title`, `status`, `order`, optional `featured` (`false` by default), and optional `logo`. The filename is its stable URL slug. Include a verified summary, image (with dimensions and alternative text), repository/website links and limits when available.
+- `draft` is excluded from public pages; `incoming` appears on `/works/` under Incoming only (no detail route); `published` appears on `/works/` and creates `/projects/<slug>/`. Set `featured: true` on a published project to feature it as an expandable entry in Selected work on the home page. Do not put private information in a public Git repository.
 - Laboratory lives on `/laboratory/` and reads from `src/content/experiments/`. The hidden draft template exists only to show the schema; published entries appear in the Laboratory index and generate `/laboratory/<slug>/`.
 - Shared collection filtering lives in `src/lib/content.ts`.
-- To add a CV, approve a public PDF, put it in `public/assets/`, and set the profile's `cv` field. Set email only if explicitly approved for public display.
+- Institutional marks (`logo-hku.png`, `logo-ensai.svg`, `logo-cezanne.svg`) are included solely to identify attended schools and remain the property of their respective institutions.
 - Colors and spacing: `src/styles/global.css` (`#030304` obsidian base). Components and separate effects: `src/components/`, `src/lib/effects/`. The original material and static poster are reproducible using `scripts/generate-art.py` (see its dependencies). Rendering parameters are in the individual effect modules.
 - Content in the Taharri page comes from the repository documentation; the screenshot is a real dark-mode capture of the v3 source build. No calculation claims replace the documented scholarly-review warning.
 

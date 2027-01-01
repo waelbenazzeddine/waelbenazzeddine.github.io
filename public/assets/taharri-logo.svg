@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="petal" x1="35" x2="74" y1="13" y2="67" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff5f5"/><stop offset=".38" stop-color="#f9d4db"/><stop offset=".74" stop-color="#efa4b7"/><stop offset="1" stop-color="#df7b9b"/>
+    </linearGradient>
+    <radialGradient id="heart">
+      <stop stop-color="#f6b6c8"/><stop offset=".68" stop-color="#bd5777"/><stop offset="1" stop-color="#da7294" stop-opacity=".35"/>
+    </radialGradient>
+    <g id="leaf">
+      <path d="M64 65C47 60 39 48 39 32c0-11 5-23 13-27 4-2 8 3 12 6 4-3 8-8 12-6 8 4 13 16 13 27 0 16-8 28-25 33Z" fill="url(#petal)" stroke="#e8a4b4" stroke-width=".65"/>
+      <path d="M61 60C52 47 50 30 55 18m10 41C72 47 77 29 73 18m-9 37c-2-9-2-20 1-28" fill="none" stroke="#fff3f6" stroke-opacity=".58" stroke-width=".7" stroke-linecap="round"/>
+      <path d="M64 62C58 52 54 44 54 38m10 24c6-11 8-19 8-23" fill="none" stroke="#d7819d" stroke-opacity=".38" stroke-width=".55"/>
+    </g>
+    <g id="stamen" fill="#fbe3c3" stroke="#ae4e71" stroke-width=".78">
+      <path d="M64 62q0-9 5-15m-5 15q-4-7-5-13" fill="none" stroke-linecap="round"/>
+      <circle cx="69" cy="47" r="1.7"/><circle cx="59" cy="49" r="1.45"/>
+    </g>
+  </defs>
+  <use href="#leaf" transform="rotate(12 64 64)"/><use href="#leaf" transform="rotate(84 64 64)"/><use href="#leaf" transform="rotate(156 64 64)"/><use href="#leaf" transform="rotate(228 64 64)"/><use href="#leaf" transform="rotate(300 64 64)"/>
+  <circle cx="64" cy="64" r="11" fill="url(#heart)"/>
+  <use href="#stamen"/><use href="#stamen" transform="rotate(72 64 64)"/><use href="#stamen" transform="rotate(144 64 64)"/><use href="#stamen" transform="rotate(216 64 64)"/><use href="#stamen" transform="rotate(288 64 64)"/>
+  <circle cx="64" cy="64" r="2.7" fill="#f9d7af" stroke="#ba5a77" stroke-width=".8"/>
+</svg>

@@ -12,6 +12,12 @@ const projects = defineCollection({
     description: z.string().optional(),
     repository: z.string().url().optional(),
     website: z.string().url().optional(),
+    logo: z
+      .object({
+        src: z.string(),
+        alt: z.string().default(''),
+      })
+      .optional(),
     image: z
       .object({
         src: z.string(),

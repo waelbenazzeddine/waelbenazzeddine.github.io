@@ -9,6 +9,9 @@ repository: https://github.com/waelbenazzeddine/taharri
 website: https://waelbenazzeddine.github.io/taharri/
 warningShort: Calculation rules await independent scholarly review.
 warning: Taharri has not been independently reviewed by a qualified Islamic scholar. Do not rely on its results as a definitive religious ruling.
+logo:
+  src: /assets/taharri-logo.svg
+  alt: ''
 image:
   src: /assets/taharri.webp
   alt: Taharri's worksheet for entering and reviewing historical financial information
