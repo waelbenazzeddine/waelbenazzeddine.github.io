@@ -7,20 +7,22 @@ const { edge = 'top' } = Astro.props;
 </div>
 <style>
   .rail {
-    height: 44px;
+    height: 80px;
     width: 100%;
     overflow: hidden;
     position: relative;
     pointer-events: none;
     background-repeat: repeat-x;
-    background-size: 12px 8px;
+    background-size: 12px 16px;
     background-image: linear-gradient(to right, #4a4b51 1px, transparent 1px);
   }
   .rail.top {
     background-position: 6px 0;
+    margin-bottom: -12px;
   }
   .rail.bottom {
     background-position: 6px 100%;
+    margin-top: -16px;
   }
   .rail[data-ready] {
     background-image: none;
@@ -29,6 +31,14 @@ const { edge = 'top' } = Astro.props;
     display: block;
     width: 100%;
     height: 100%;
+  }
+  @media (max-width: 600px) {
+    .rail.top {
+      margin-bottom: -44px;
+    }
+    .rail.bottom {
+      margin-top: -40px;
+    }
   }
 </style>
 <script>

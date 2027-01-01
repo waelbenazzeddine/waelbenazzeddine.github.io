@@ -630,11 +630,11 @@ export function initTexture() {
         x = e.clientX,
         y = e.clientY;
       // The top and bottom rails have their own distinct interaction.
-      // Entering either rail clears the fluid and never injects momentum.
+      // Entering either rail stops injecting new momentum without wiping
+      // the active plume, so the meniscus dissolves naturally instead of vanishing abruptly.
       const docY = window.scrollY + y;
-      if (docY < 64 || document.documentElement.scrollHeight - docY < 64) {
-        if (raf) reset();
-        else previous = null;
+      if (docY < 80 || document.documentElement.scrollHeight - docY < 80) {
+        previous = null;
         return;
       }
       if (!previous || now - previous.time > 500) {
@@ -692,7 +692,7 @@ export function initTexture() {
       const x = e.clientX,
         y = e.clientY;
       const docY = window.scrollY + y;
-      if (docY < 64 || document.documentElement.scrollHeight - docY < 64)
+      if (docY < 80 || document.documentElement.scrollHeight - docY < 80)
         return;
       if (!attempted) {
         attempted = true;

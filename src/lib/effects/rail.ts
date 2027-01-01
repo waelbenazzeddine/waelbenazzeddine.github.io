@@ -1,5 +1,7 @@
-const RADIUS = 145;
-const AMPLITUDE = 29;
+const BASE_LENGTH = 16;
+const RADIUS = 435;
+const AMPLITUDE = 58;
+const VISIBILITY_MARGIN = 460;
 const smooth = (x: number) => x * x * (3 - 2 * x);
 export function initRails() {
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -26,7 +28,7 @@ export function initRails() {
         const x = (width - (values.length - 1) * step) / 2 + i * step;
         const shift = values[i];
         const xx = (Math.round(x * dpr) + 0.5) / dpr;
-        const len = 8 + shift;
+        const len = BASE_LENGTH + shift;
         ctx.strokeStyle = `rgba(205,211,224,${0.23 + (0.51 * shift) / AMPLITUDE})`;
         ctx.beginPath();
         ctx.moveTo(xx, top ? 0 : height);
@@ -65,7 +67,7 @@ export function initRails() {
       for (let i = 0; i < values.length; i++) {
         const x =
           rect.left + (width - (values.length - 1) * step) / 2 + i * step;
-        const y = top ? rect.top + 5 : rect.bottom - 5;
+        const y = top ? rect.top + 8 : rect.bottom - 8;
         const distance = pointer
           ? Math.hypot(x - pointer.x, (y - pointer.y) * 1.12)
           : Infinity;
@@ -105,10 +107,13 @@ export function initRails() {
           return;
         const rect = rail.getBoundingClientRect(),
           edge = top ? rect.top : rect.bottom;
-        if (rect.bottom >= -150 && rect.top <= innerHeight + 150)
+        if (
+          rect.bottom >= -VISIBILITY_MARGIN &&
+          rect.top <= innerHeight + VISIBILITY_MARGIN
+        )
           visible = true;
         if (!visible) return;
-        if (Math.abs(ev.clientY - edge) < RADIUS + 10)
+        if (Math.abs(ev.clientY - edge) < RADIUS + 16)
           pointer = { x: ev.clientX, y: ev.clientY };
         else if (pointer) pointer = null;
         else return;
@@ -140,7 +145,7 @@ export function initRails() {
           reset();
         }
       },
-      { rootMargin: '150px' },
+      { rootMargin: `${VISIBILITY_MARGIN}px` },
     ).observe(rail);
     resize();
   }

@@ -407,10 +407,10 @@ test('reduced motion and no JS keep usable navigation, expandable selected work,
   await ctx.close();
 });
 
-test('rails react locally and return to baseline at both ends', async ({
+test('rails react locally at 3x reach and return to baseline at both ends', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   const rail = page.locator('[data-rail="top"] canvas');
   await expect(page.locator('[data-rail="top"]')).toHaveAttribute(
@@ -419,9 +419,12 @@ test('rails react locally and return to baseline at both ends', async ({
   );
   const data = () => rail.evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const baseline = await data();
+  // Enlargement starts 3x farther away (radius 435px) before reaching the edge
+  await page.mouse.move(640, 320);
+  await expect.poll(data).not.toBe(baseline);
   await page.mouse.move(640, 5);
   await expect.poll(data).not.toBe(baseline);
-  await page.mouse.move(640, 220);
+  await page.mouse.move(640, 560);
   await expect.poll(data, { timeout: 2500 }).toBe(baseline);
   await page.evaluate(() =>
     window.scrollTo(0, document.documentElement.scrollHeight),
@@ -431,9 +434,9 @@ test('rails react locally and return to baseline at both ends', async ({
   const original = await bData();
   const box = await bottom.boundingBox();
   expect(box).not.toBeNull();
-  await page.mouse.move(640, Math.min(799, box!.y + box!.height - 2));
+  await page.mouse.move(640, Math.min(899, box!.y + box!.height - 2));
   await expect.poll(bData).not.toBe(original);
-  await page.mouse.move(640, 500);
+  await page.mouse.move(640, 260);
   await expect.poll(bData, { timeout: 2500 }).toBe(original);
 });
 
@@ -575,6 +578,24 @@ test('fluid moves behind typography without refracting it and clears at rest', a
   expect(
     changedFraction(baseline, await page.screenshot(), background),
   ).toBeLessThan(0.001);
+  // Entering the top rail band must let an active fluid plume fade smoothly instead of vanishing in one frame.
+  await page.mouse.move(560, 200);
+  await page.mouse.move(560, 120, { steps: 6 });
+  await expect
+    .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
+      timeout: 3000,
+    })
+    .toBeGreaterThan(0.5);
+  await page.mouse.move(560, 18, { steps: 4 });
+  await page.waitForTimeout(80);
+  expect(
+    await tex.evaluate((el) => Number(getComputedStyle(el).opacity)),
+  ).toBeGreaterThan(0.5);
+  await expect
+    .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
+      timeout: 4000,
+    })
+    .toBe(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.mouse.move(455, 132);
   await page.mouse.move(742, 175, { steps: 10 });
