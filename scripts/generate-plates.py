@@ -298,14 +298,16 @@ def render_orion_plate(w, h, center_xy, span_px, tilt_deg, diffraction, halo_sca
         outer *= np.clip(1.0 + 0.28 * grain * smoothstep(2.0, 20.0, r), 0.58, 1.42)
         outer *= 1.0 - smoothstep(outer_rad * 2.4, outer_rad * 4.2, r)
 
-        u = dx * csp + dy * ssp
-        v = -dx * ssp + dy * csp
-        sp_len = (20.0 + 14.0 * rel_flux) * halo_scale
-        w_perp = 0.58
-        s1 = np.exp(-(v * v) / (2.0 * w_perp * w_perp)) * np.exp(-np.abs(u) / sp_len)
-        s2 = np.exp(-(u * u) / (2.0 * w_perp * w_perp)) * np.exp(-np.abs(v) / sp_len)
-        spike_env = smoothstep(2.0, 5.0, r) * (1.0 - smoothstep(sp_len * 1.3, sp_len * 2.4, r))
-        spikes = diffraction * (rel_flux ** 1.25) * (s1 + s2) * spike_env
+        spikes = np.zeros_like(core)
+        if diffraction > 0.0:
+            u = dx * csp + dy * ssp
+            v = -dx * ssp + dy * csp
+            sp_len = (20.0 + 14.0 * rel_flux) * halo_scale
+            w_perp = 0.58
+            s1 = np.exp(-(v * v) / (2.0 * w_perp * w_perp)) * np.exp(-np.abs(u) / sp_len)
+            s2 = np.exp(-(u * u) / (2.0 * w_perp * w_perp)) * np.exp(-np.abs(v) / sp_len)
+            spike_env = smoothstep(2.0, 5.0, r) * (1.0 - smoothstep(sp_len * 1.3, sp_len * 2.4, r))
+            spikes = diffraction * (rel_flux ** 1.25) * (s1 + s2) * spike_env
 
         star_i = core + inner + outer + spikes
         white_mix = smoothstep(0.28, 0.80, core)
@@ -321,10 +323,11 @@ def render_orion_plate(w, h, center_xy, span_px, tilt_deg, diffraction, halo_sca
 
 
 def generate_orion():
-    rgb, a = render_orion_plate(1920, 840, (0.76, 0.45), span_px=470.0, tilt_deg=-5.0, diffraction=0.13, halo_scale=1.06, seed=311)
+    # Proposition B (selected): wide quiet J2000 diagonal, pure Moffat optical PSF with zero diffraction spikes.
+    rgb, a = render_orion_plate(1920, 840, (0.73, 0.47), span_px=575.0, tilt_deg=-8.0, diffraction=0.0, halo_scale=1.24, seed=411)
     save_rgba_webp(rgb, a, os.path.join(OUT_DIR, "plate-orion-desktop.webp"), quality=92)
 
-    rgb, a = render_orion_plate(840, 320, (0.64, 0.50), span_px=260.0, tilt_deg=-15.0, diffraction=0.13, halo_scale=0.86, seed=312)
+    rgb, a = render_orion_plate(840, 320, (0.60, 0.50), span_px=310.0, tilt_deg=-16.0, diffraction=0.0, halo_scale=0.96, seed=412)
     save_rgba_webp(rgb, a, os.path.join(OUT_DIR, "plate-orion-mobile.webp"), quality=92)
 
 
