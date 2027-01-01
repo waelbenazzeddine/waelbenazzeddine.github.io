@@ -1,0 +1,37 @@
+---
+const { edge = 'top' } = Astro.props;
+---
+
+<div class:list={['rail', edge]} data-rail={edge} aria-hidden="true">
+  <canvas></canvas>
+</div>
+<style>
+  .rail {
+    height: 44px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    pointer-events: none;
+    background-repeat: repeat-x;
+    background-size: 12px 8px;
+    background-image: linear-gradient(to right, #4a4b51 1px, transparent 1px);
+  }
+  .rail.top {
+    background-position: 6px 0;
+  }
+  .rail.bottom {
+    background-position: 6px 100%;
+  }
+  .rail[data-ready] {
+    background-image: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+<script>
+  import { initRails } from '../lib/effects/rail';
+  initRails();
+</script>

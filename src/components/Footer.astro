@@ -1,0 +1,73 @@
+---
+import { profile } from '../data/profile';
+import ReactiveRail from './ReactiveRail.astro';
+import ScrambleLink from './ScrambleLink.astro';
+---
+
+<footer id="contact">
+  <div class="wrap contact">
+    <h2>Get in touch.</h2>
+    <div class="contacts">
+      {profile.email && (
+        <ScrambleLink href={'mailto:' + profile.email} label="Email" />
+      )}
+      <ScrambleLink href={profile.linkedin} label="LinkedIn" />
+      <ScrambleLink href={profile.github} label="GitHub" />
+      {profile.cv && <ScrambleLink href={profile.cv} label="CV" />}
+    </div>
+    <a class="back" href="#top">
+      Back to top <span aria-hidden="true">↑</span>
+    </a>
+  </div>
+  <ReactiveRail edge="bottom" />
+</footer>
+<style>
+  footer {
+    margin-top: clamp(64px, 8vw, 116px);
+    background: radial-gradient(
+      ellipse at 87% 100%,
+      #20212770,
+      transparent 58%
+    );
+  }
+  .contact {
+    border-top: 1px solid var(--rule);
+    padding-block: clamp(40px, 6vw, 82px);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    column-gap: 24px;
+  }
+  h2 {
+    font-size: clamp(40px, 5.1vw, 76px);
+    grid-column: 1/-1;
+    margin-bottom: 18px;
+  }
+  .contacts {
+    display: flex;
+    gap: clamp(18px, 3vw, 40px);
+    flex-wrap: wrap;
+  }
+  .back {
+    font: 400 0.82rem/1.5 var(--mono);
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  @media (max-width: 600px) {
+    .contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    h2 {
+      margin: 0;
+    }
+  }
+</style>

@@ -1,0 +1,182 @@
+<div class="lunar-stage" data-lunar>
+  <div class="field" aria-hidden="true"></div>
+  <div class="orbit orbit-one" aria-hidden="true"></div>
+  <div class="orbit orbit-two" aria-hidden="true"></div>
+  <div class="disc">
+    <img
+      class="poster"
+      src="/assets/lunar-poster.webp"
+      alt=""
+      width="720"
+      height="720"
+      fetchpriority="high"
+    />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <button
+    type="button"
+    class="motion"
+    data-motion
+    aria-label="Pause lunar rotation"
+    aria-pressed="false"
+    hidden
+  >
+    <span class="motion-symbol" aria-hidden="true"></span>
+  </button>
+</div>
+<style>
+  .lunar-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1.15;
+    min-width: 0;
+  }
+  .field {
+    position: absolute;
+    inset: 0 -4%;
+    z-index: -1;
+    background-image:
+      linear-gradient(#929bab0b 1px, transparent 1px),
+      linear-gradient(90deg, #929bab0b 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse, #000 5%, #000b 47%, transparent 73%);
+  }
+  .orbit {
+    position: absolute;
+    width: 97%;
+    height: 43%;
+    border: 1px solid #6f737c48;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+    pointer-events: none;
+  }
+  .orbit-two {
+    width: 86%;
+    height: 32%;
+    border-color: #6f737c31;
+  }
+  .orbit-one::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #aeb8c9;
+    border-radius: 50%;
+    right: 5%;
+    top: 20%;
+    box-shadow: 0 0 8px #cdd5e050;
+  }
+  .disc {
+    position: relative;
+    width: 90%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    cursor: default;
+    z-index: 1;
+  }
+  .disc canvas,
+  .poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .disc canvas {
+    opacity: 0;
+    touch-action: pan-y;
+  }
+  [data-rendered] .disc canvas {
+    opacity: 1;
+  }
+  [data-rendered] .poster {
+    visibility: hidden;
+  }
+  [data-rendered] .disc {
+    cursor: grab;
+  }
+  [data-dragging] .disc {
+    cursor: grabbing;
+  }
+  .motion {
+    position: absolute;
+    z-index: 2;
+    bottom: 4%;
+    right: 5%;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid #666973;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font: 400 16px/1 var(--mono);
+  }
+  .motion:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .motion-symbol {
+    width: 9px;
+    height: 12px;
+    border-left: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+  .motion[aria-pressed='true'] .motion-symbol {
+    width: 0;
+    height: 0;
+    border-left: 9px solid currentColor;
+    border-right: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    margin-left: 2px;
+  }
+  @media (max-width: 720px) {
+    .lunar-stage {
+      aspect-ratio: 1.22;
+    }
+    .field {
+      inset: 0;
+      background-size: 34px 34px;
+    }
+    .motion {
+      bottom: 2%;
+      right: 0;
+    }
+  }
+</style>
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-lunar]');
+  if (stage) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let loading = false;
+    const load = () => {
+      if (loading || reduced.matches) return;
+      loading = true;
+      import('../lib/effects/lunar')
+        .then(({ initLunar }) => initLunar(stage))
+        .catch(() => {
+          loading = false;
+        });
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !reduced.matches) {
+          observer.disconnect();
+          load();
+        }
+      },
+      { rootMargin: '160px' },
+    );
+    observer.observe(stage);
+    reduced.addEventListener('change', () => {
+      if (!reduced.matches) load();
+    });
+  }
+</script>

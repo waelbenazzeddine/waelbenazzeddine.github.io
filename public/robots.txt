@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://waelbenazzeddine.github.io/sitemap-index.xml

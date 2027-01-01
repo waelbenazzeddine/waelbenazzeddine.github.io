@@ -1,0 +1,115 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'outline' | 'text';
+  arrow?: string;
+}
+const { href, label, variant = 'text', arrow = '↗' } = Astro.props;
+---
+
+<a href={href} class:list={['action', variant]} data-scramble>
+  <span class="action-word">
+    <span data-label>{label}</span>
+    <span class="alter" aria-hidden="true"></span>
+  </span>
+  <span
+    aria-hidden="true"
+    class="arrow"
+    data-direction={arrow === '↘' ? 'down' : arrow === '↖' ? 'back' : 'out'}
+  ></span>
+</a>
+<style>
+  .action {
+    display: inline-flex;
+    min-height: 44px;
+    column-gap: 18px;
+    align-items: center;
+    font: 400 0.84rem/1.3 var(--mono);
+    width: fit-content;
+    white-space: nowrap;
+  }
+  .outline {
+    padding: 11px 15px;
+    border: 1px solid var(--control);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .outline:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .text {
+    color: var(--accent);
+  }
+  .text:hover {
+    color: var(--text);
+  }
+  .text .action-word {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: #676a73;
+  }
+  .action-word {
+    position: relative;
+    display: inline-block;
+  }
+  .alter {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .action[data-active] .alter {
+    visibility: visible;
+  }
+  .action[data-active] [data-label] {
+    opacity: 0;
+  }
+  .arrow {
+    --angle: -45deg;
+    display: block;
+    position: relative;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    transform: rotate(var(--angle));
+    transition: transform 0.2s;
+  }
+  .arrow[data-direction='down'] {
+    --angle: 45deg;
+  }
+  .arrow[data-direction='back'] {
+    --angle: -135deg;
+  }
+  .arrow::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 12px;
+    height: 1px;
+    background: currentColor;
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    top: 3px;
+    right: 1px;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .action:hover .arrow {
+    transform: rotate(var(--angle)) translateX(2px);
+  }
+</style>
+<script>
+  import { initScrambles } from '../lib/effects/scramble';
+  initScrambles();
+</script>

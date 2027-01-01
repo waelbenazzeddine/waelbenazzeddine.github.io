@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import ScrambleLink from '../../components/ScrambleLink.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  const projects = await getCollection(
+    'projects',
+    ({ data }) => data.status === 'published',
+  );
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, image, repository, website, warning } = project.data;
+---
+
+<Base
+  title={title + ' | Wael Benazzeddine'}
+  description={summary}
+  image={image?.src}
+>
+  <article class="wrap project-page">
+    <ScrambleLink href="/#work" label="All projects" arrow="↖" />
+    <header>
+      <h1>{title}</h1>
+      {summary && <p class="lead">{summary}</p>}
+    </header>
+    {warning && (
+      <aside class="notice" role="note">
+        <strong>Before using {title}</strong>
+        <p>{warning}</p>
+      </aside>
+    )}
+    <div class="actions">
+      {website && (
+        <ScrambleLink
+          href={website}
+          label={'Open ' + title}
+          variant="outline"
+        />
+      )}
+      {repository && (
+        <ScrambleLink href={repository} label="Source on GitHub" />
+      )}
+    </div>
+    {image && (
+      <figure class="project-media">
+        <img
+          src={image.src}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          decoding="async"
+        />
+      </figure>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    <div class="ending">
+      <ScrambleLink href="/#work" label="Back to work" arrow="↖" />
+    </div>
+  </article>
+</Base>
+<style>
+  .project-page {
+    padding-top: clamp(25px, 6vw, 80px);
+    max-width: 1040px;
+  }
+  header {
+    margin-top: 30px;
+    margin-bottom: 28px;
+  }
+  h1 {
+    font-size: clamp(60px, 8vw, 106px);
+    margin-bottom: 17px;
+  }
+  .lead {
+    font-size: clamp(1.25rem, 2.1vw, 1.65rem);
+    line-height: 1.4;
+    color: var(--paper);
+  }
+  .notice {
+    border-left: 2px solid #b0a7b3;
+    padding: 14px 20px;
+    background: #1b171e;
+    color: var(--paper);
+    max-width: 75ch;
+  }
+  .notice strong {
+    display: block;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .notice p {
+    margin-top: 5px;
+  }
+  .actions {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 20px 0 30px;
+  }
+  figure {
+    margin: 0;
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+  }
+  .prose {
+    margin-top: clamp(40px, 6vw, 78px);
+    max-width: 70ch;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: var(--paper);
+  }
+  .prose :global(h2) {
+    font-size: clamp(28px, 3vw, 40px);
+    margin-top: 36px;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .prose :global(p) {
+    margin: 0 0 18px;
+  }
+  .prose :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--accent);
+  }
+  .ending {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+  }
+</style>

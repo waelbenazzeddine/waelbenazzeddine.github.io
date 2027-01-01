@@ -1,0 +1,32 @@
+<div aria-hidden="true" class="texture" data-texture></div>
+<style>
+  .texture {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    width: 300px;
+    height: 300px;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    background-image: url('/assets/cursor-grain.webp');
+    background-size: 300px 300px;
+    mask-image: radial-gradient(
+      ellipse at center,
+      #000 0%,
+      #000b 27%,
+      #0005 54%,
+      transparent 71%
+    );
+    will-change: transform, opacity;
+  }
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .texture {
+      display: none;
+    }
+  }
+</style>
+<script>
+  import { initTexture } from '../lib/effects/texture';
+  initTexture();
+</script>

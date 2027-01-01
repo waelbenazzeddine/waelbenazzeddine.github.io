@@ -1,0 +1,73 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ScrambleLink from './ScrambleLink.astro';
+const { project, first = false } = Astro.props as {
+  project: CollectionEntry<'projects'>;
+  first?: boolean;
+};
+const { title, summary, image, warning, warningShort } = project.data;
+const href = '/projects/' + project.id + '/';
+---
+
+<article class:list={['project-card', { featured: first }]}>
+  <h3>
+    <a href={href}>{title}</a>
+  </h3>
+  {summary && <p class="summary">{summary}</p>}
+  {warning && <p class="review">{warningShort ?? warning}</p>}
+  <ScrambleLink href={href} label="View project" />
+  {image && (
+    <a
+      class="project-media"
+      href={href}
+      aria-label={'View ' + title + ' project'}
+    >
+      <img
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+      />
+    </a>
+  )}
+</article>
+<style>
+  .project-card {
+    padding-top: 21px;
+  }
+  h3 {
+    font-size: clamp(32px, 3.8vw, 52px);
+    margin-bottom: 8px;
+  }
+  h3 a:hover {
+    color: var(--accent);
+  }
+  .summary {
+    font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .review {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .project-media {
+    display: block;
+    margin-top: 16px;
+    border: 1px solid #49414a;
+    overflow: hidden;
+    background: #151218;
+  }
+  img {
+    width: 100%;
+    object-fit: cover;
+    aspect-ratio: 16/10;
+    transition: transform 0.35s ease;
+  }
+  .project-media:hover img {
+    transform: scale(1.014);
+  }
+</style>

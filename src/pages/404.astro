@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import ScrambleLink from '../components/ScrambleLink.astro';
+---
+
+<Base title="Page not found | Wael Benazzeddine" noindex>
+  <section class="wrap not-found">
+    <h1>Page not found.</h1>
+    <ScrambleLink href="/" label="Back home" arrow="↖" variant="outline" />
+  </section>
+</Base>
+<style>
+  .not-found {
+    padding-block: 90px;
+    min-height: 45vh;
+  }
+  h1 {
+    font-size: clamp(42px, 6vw, 80px);
+    margin-bottom: 25px;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import ScrambleLink from '../../components/ScrambleLink.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  return (
+    await getCollection(
+      'experiments',
+      ({ data }) => data.status === 'published',
+    )
+  ).map((experiment) => ({
+    params: { slug: experiment.id },
+    props: { experiment },
+  }));
+}
+const { experiment } = Astro.props;
+const { Content } = await render(experiment);
+---
+
+<Base
+  title={experiment.data.title + ' | Wael Benazzeddine'}
+  description={experiment.data.summary}
+>
+  <article class="wrap experiment">
+    <ScrambleLink href="/#laboratory" label="Laboratory" arrow="↖" />
+    <h1>{experiment.data.title}</h1>
+    <div class="writing">
+      <Content />
+    </div>
+  </article>
+</Base>
+<style>
+  .experiment {
+    padding-block: 60px;
+  }
+  h1 {
+    font-size: clamp(40px, 6vw, 76px);
+    margin-block: 28px;
+  }
+  .writing {
+    max-width: 70ch;
+    color: var(--paper);
+  }
+  .writing :global(h2) {
+    margin-block: 26px 12px;
+    font-size: 30px;
+  }
+  .writing :global(p) {
+    margin-bottom: 16px;
+  }
+  .writing :global(a) {
+    text-decoration: underline;
+  }
+</style>
