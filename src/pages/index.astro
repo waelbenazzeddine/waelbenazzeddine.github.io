@@ -4,15 +4,10 @@ import LunarSphere from '../components/LunarSphere.astro';
 import ScrambleLink from '../components/ScrambleLink.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { profile } from '../data/profile';
+import { selectFeaturedProjects } from '../lib/content';
 import { getCollection } from 'astro:content';
-const projects = (
-  await getCollection('projects', ({ data }) => data.status !== 'draft')
-).sort((a, b) => a.data.order - b.data.order);
-const published = projects.filter((p) => p.data.status === 'published');
-const incoming = projects.filter((p) => p.data.status === 'incoming');
-const experiments = (
-  await getCollection('experiments', ({ data }) => data.status === 'published')
-).sort((a, b) => a.data.order - b.data.order);
+
+const featured = selectFeaturedProjects(await getCollection('projects'));
 ---
 
 <Base home>
@@ -63,51 +58,15 @@ const experiments = (
     </section>
     <section id="work" class="work" aria-labelledby="work-title">
       <h2 id="work-title">Selected work</h2>
-      {published.map((project, i) => (
+      {featured.map((project, i) => (
         <ProjectCard project={project} first={i === 0} />
       ))}
-      {incoming.length > 0 && (
-        <div class="incoming rule">
-          <h3>Incoming</h3>
-          <ul>
-            {incoming.map((p) => (
-              <li>
-                <strong class="incoming-name">{p.data.title}</strong>
-                {p.data.summary && <p>{p.data.summary}</p>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div class="catalog-link rule">
+        <p>More projects and incoming work are listed in the full catalog.</p>
+        <ScrambleLink href="/works/" label="All works" />
+      </div>
     </section>
   </div>
-  <section
-    id="laboratory"
-    aria-labelledby="lab-title"
-    class="wrap laboratory rule"
-  >
-    <div class="lab-heading">
-      <h2 id="lab-title">Laboratory</h2>
-      {experiments.length === 0 && <p class="small">Incoming</p>}
-    </div>
-    {experiments.length === 0 ? (
-      <p class="lab-description">
-        I'd like to use this space for smaller experiments that don't need a
-        full project of their own, starting with visual explorations of
-        optimization and orbital mechanics. Nothing is published here yet.
-      </p>
-    ) : (
-      <ul>
-        {experiments.map((experiment) => (
-          <li>
-            <a href={'/laboratory/' + experiment.id + '/'}>
-              {experiment.data.title} ↗
-            </a>
-          </li>
-        ))}
-      </ul>
-    )}
-  </section>
 </Base>
 <style>
   .hero {
@@ -223,49 +182,19 @@ const experiments = (
   .work h2 {
     margin-bottom: 0;
   }
-  .incoming {
-    margin-top: 32px;
-    padding-top: 25px;
+  .catalog-link {
+    margin-top: 34px;
+    padding-top: 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px 28px;
+    flex-wrap: wrap;
   }
-  .incoming ul {
-    margin-top: 16px;
-  }
-  .incoming li {
-    border-top: 1px solid var(--rule);
-    padding: 12px 0;
-    color: var(--paper);
-    font-size: 1.05rem;
-  }
-  .incoming-name {
-    font-weight: 500;
-    color: var(--text);
-  }
-  .incoming li p {
-    margin-top: 4px;
+  .catalog-link p {
     color: var(--muted);
     font-size: 0.96rem;
     line-height: 1.55;
-  }
-  .incoming li:last-child {
-    border-bottom: 1px solid var(--rule);
-  }
-  .laboratory {
-    padding-top: 32px;
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.65fr);
-    gap: clamp(30px, 5vw, 80px);
-  }
-  .lab-heading {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-  .lab-description {
-    color: var(--paper);
-  }
-  .laboratory h2 {
-    margin: 0;
   }
   @media (max-width: 1000px) and (min-width: 721px) {
     h1 {
@@ -315,10 +244,9 @@ const experiments = (
       margin-top: 26px;
       padding-top: 24px;
     }
-    .laboratory {
-      padding-top: 26px;
-      grid-template-columns: 1fr;
-      gap: 12px;
+    .catalog-link {
+      margin-top: 28px;
+      padding-top: 20px;
     }
   }
   @media (max-width: 350px) {

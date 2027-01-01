@@ -23,7 +23,7 @@ const { title, summary, image, repository, website, warning } = project.data;
   image={image?.src}
 >
   <article class="wrap project-page">
-    <ScrambleLink href="/#work" label="All projects" arrow="↖" />
+    <ScrambleLink href="/works/" label="All works" arrow="↖" />
     <header>
       <h1>{title}</h1>
       {summary && <p class="lead">{summary}</p>}
@@ -61,7 +61,7 @@ const { title, summary, image, repository, website, warning } = project.data;
       <Content />
     </div>
     <div class="ending">
-      <ScrambleLink href="/#work" label="Back to work" arrow="↖" />
+      <ScrambleLink href="/works/" label="Back to all works" arrow="↖" />
     </div>
   </article>
 </Base>

@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import ScrambleLink from '../../components/ScrambleLink.astro';
+import { selectPublishedExperiments } from '../../lib/content';
+import { getCollection } from 'astro:content';
+
+const experiments = selectPublishedExperiments(
+  await getCollection('experiments'),
+);
+---
+
+<Base
+  title="Laboratory | Wael Benazzeddine"
+  description="Small interactive studies in optimization and orbital mechanics — incoming."
+>
+  <section class="wrap lab-page" aria-labelledby="lab-title">
+    <header class="page-head">
+      <div class="lab-heading">
+        <h1 id="lab-title">Laboratory</h1>
+        {experiments.length === 0 && <p class="small status">Incoming</p>}
+      </div>
+    </header>
+
+    <div class="lab-body rule">
+      {experiments.length === 0 ? (
+        <div class="lab-incoming">
+          <p class="lab-description">
+            I plan to use this page for smaller experiments that do not need a
+            full project write-up, starting with visual explorations of
+            optimization and orbital mechanics. Nothing is published here yet.
+          </p>
+          <div class="lab-actions">
+            <ScrambleLink href="/works/" label="All works" />
+            <ScrambleLink href="/" label="Back home" arrow="↖" />
+          </div>
+        </div>
+      ) : (
+        <ul class="lab-list">
+          {experiments.map((experiment) => (
+            <li>
+              <a href={'/laboratory/' + experiment.id + '/'}>
+                <span class="exp-title">{experiment.data.title}</span>
+                {experiment.data.summary && (
+                  <p class="exp-summary">{experiment.data.summary}</p>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</Base>
+<style>
+  .lab-page {
+    padding-top: clamp(32px, 5vw, 76px);
+    min-height: 46vh;
+  }
+  .page-head {
+    padding-bottom: clamp(28px, 4vw, 48px);
+  }
+  .lab-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-size: clamp(44px, 6.2vw, 84px);
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+  }
+  .status {
+    color: var(--accent);
+  }
+  .lab-body {
+    padding-top: clamp(30px, 4.5vw, 54px);
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.85fr);
+    gap: clamp(24px, 5vw, 76px);
+  }
+  .lab-incoming {
+    grid-column: 2;
+  }
+  .lab-description {
+    font-size: clamp(1.06rem, 1.45vw, 1.25rem);
+    line-height: 1.65;
+    color: var(--paper);
+    max-width: 58ch;
+  }
+  .lab-actions {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .lab-list {
+    grid-column: 2;
+  }
+  .lab-list li {
+    border-top: 1px solid var(--rule);
+  }
+  .lab-list li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .lab-list a {
+    display: block;
+    padding: 18px 0;
+  }
+  .exp-title {
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+  .lab-list a:hover .exp-title {
+    color: var(--accent);
+  }
+  .exp-summary {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 0.96rem;
+  }
+  @media (max-width: 720px) {
+    .lab-body {
+      grid-template-columns: 1fr;
+    }
+    .lab-incoming,
+    .lab-list {
+      grid-column: 1;
+    }
+  }
+</style>

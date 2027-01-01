@@ -1,20 +1,39 @@
 ---
 import { profile } from '../data/profile';
 import ReactiveRail from './ReactiveRail.astro';
+
 const { home = false } = Astro.props;
-const prefix = home ? '' : '/';
+const rawPath = Astro.url.pathname;
+const pathname = rawPath.endsWith('/') ? rawPath : rawPath + '/';
+const isHome = home || pathname === '/';
+const isWorks = pathname === '/works/';
+const isLaboratory = pathname === '/laboratory/';
+const inWorks = isWorks || pathname.startsWith('/projects/');
+const inLaboratory = isLaboratory || pathname.startsWith('/laboratory/');
 ---
 
 <ReactiveRail edge="top" />
 <header id="top" class="wrap header">
-  <a class="brand" href="/">
+  <a class="brand" href="/" aria-current={isHome ? 'page' : undefined}>
     {profile.name}
   </a>
   <nav aria-label="Main navigation">
-    <a href={prefix + '#work'}>Work</a>
-    <a href={prefix + '#about'}>About</a>
-    <a href={prefix + '#laboratory'}>Laboratory</a>
-    <a href={prefix + '#contact'}>Contact</a>
+    <a
+      href="/works/"
+      aria-current={isWorks ? 'page' : undefined}
+      class:list={[{ active: inWorks }]}
+    >
+      All works
+    </a>
+    <a
+      href="/laboratory/"
+      aria-current={isLaboratory ? 'page' : undefined}
+      class:list={[{ active: inLaboratory }]}
+    >
+      Laboratory
+    </a>
+    <a href={isHome ? '#about' : '/#about'}>About</a>
+    <a href="#contact">Contact</a>
     {profile.cv && (
       <a class="cv" href={profile.cv}>
         CV <span aria-hidden="true">↗</span>
@@ -42,7 +61,7 @@ const prefix = home ? '' : '/';
   nav {
     display: flex;
     align-items: center;
-    gap: clamp(12px, 2.4vw, 36px);
+    gap: clamp(14px, 2.4vw, 36px);
   }
   nav a {
     min-height: 44px;
@@ -50,9 +69,19 @@ const prefix = home ? '' : '/';
     align-items: center;
     color: var(--muted);
     font-size: 0.91rem;
+    white-space: nowrap;
+    transition: color 0.2s;
   }
   nav a:hover {
     color: var(--text);
+  }
+  nav a[aria-current='page'],
+  nav a.active {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--accent);
   }
   .cv {
     border: 1px solid var(--control);
@@ -72,7 +101,7 @@ const prefix = home ? '' : '/';
     }
     nav a {
       min-height: 44px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     .brand {
       font-size: 0.87rem;

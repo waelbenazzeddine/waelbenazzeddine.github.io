@@ -1,6 +1,7 @@
 ---
 title: Taharri
 status: published
+featured: true
 order: 1
 summary: Estimating missed zakat when historical financial records are incomplete.
 description: I built Taharri to work with incomplete financial histories. Instead of assuming that old balances and dates are known, it lets users record observations, reconstruct missing periods and see how different assumptions affect their estimates. I documented the numerical methods and the religious questions that remain open.

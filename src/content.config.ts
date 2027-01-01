@@ -6,6 +6,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     status: z.enum(['draft', 'incoming', 'published']),
+    featured: z.boolean().default(false),
     order: z.number().default(100),
     summary: z.string().optional(),
     description: z.string().optional(),
