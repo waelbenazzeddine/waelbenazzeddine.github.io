@@ -101,15 +101,13 @@ export function initRails() {
     window.addEventListener(
       'pointermove',
       (ev) => {
-        if (
-          ev.pointerType === 'touch' ||
-          !visible ||
-          !fine.matches ||
-          reduced.matches
-        )
+        if (ev.pointerType === 'touch' || !fine.matches || reduced.matches)
           return;
         const rect = rail.getBoundingClientRect(),
           edge = top ? rect.top : rect.bottom;
+        if (rect.bottom >= -150 && rect.top <= innerHeight + 150)
+          visible = true;
+        if (!visible) return;
         if (Math.abs(ev.clientY - edge) < RADIUS + 10)
           pointer = { x: ev.clientX, y: ev.clientY };
         else if (pointer) pointer = null;
