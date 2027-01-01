@@ -59,7 +59,6 @@ const experiments = (
             </li>
           ))}
         </ol>
-        <p class="tutor">{profile.tutoring}</p>
       </div>
     </section>
     <section id="work" class="work" aria-labelledby="work-title">
@@ -72,7 +71,10 @@ const experiments = (
           <h3>Incoming</h3>
           <ul>
             {incoming.map((p) => (
-              <li>{p.data.title}</li>
+              <li>
+                <strong class="incoming-name">{p.data.title}</strong>
+                {p.data.summary && <p>{p.data.summary}</p>}
+              </li>
             ))}
           </ul>
         </div>
@@ -84,9 +86,16 @@ const experiments = (
     aria-labelledby="lab-title"
     class="wrap laboratory rule"
   >
-    <h2 id="lab-title">Laboratory</h2>
+    <div class="lab-heading">
+      <h2 id="lab-title">Laboratory</h2>
+      {experiments.length === 0 && <p class="small">Incoming</p>}
+    </div>
     {experiments.length === 0 ? (
-      <p class="small">Incoming</p>
+      <p class="lab-description">
+        I'd like to use this space for smaller experiments that don't need a
+        full project of their own, starting with visual explorations of
+        optimization and orbital mechanics. Nothing is published here yet.
+      </p>
     ) : (
       <ul>
         {experiments.map((experiment) => (
@@ -211,13 +220,6 @@ const experiments = (
     font-size: 0.91rem;
     line-height: 1.5;
   }
-  .about .tutor {
-    font-size: 0.9rem;
-    color: var(--muted);
-    padding-top: 16px;
-    border-top: 1px solid var(--rule);
-    margin-bottom: 0;
-  }
   .work h2 {
     margin-bottom: 0;
   }
@@ -234,14 +236,33 @@ const experiments = (
     color: var(--paper);
     font-size: 1.05rem;
   }
+  .incoming-name {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .incoming li p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
   .incoming li:last-child {
     border-bottom: 1px solid var(--rule);
   }
   .laboratory {
     padding-top: 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.65fr);
+    gap: clamp(30px, 5vw, 80px);
+  }
+  .lab-heading {
     display: flex;
     align-items: baseline;
-    gap: 20px;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .lab-description {
+    color: var(--paper);
   }
   .laboratory h2 {
     margin: 0;
@@ -296,6 +317,8 @@ const experiments = (
     }
     .laboratory {
       padding-top: 26px;
+      grid-template-columns: 1fr;
+      gap: 12px;
     }
   }
   @media (max-width: 350px) {

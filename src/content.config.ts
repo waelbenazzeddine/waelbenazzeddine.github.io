@@ -8,6 +8,7 @@ const projects = defineCollection({
     status: z.enum(['draft', 'incoming', 'published']),
     order: z.number().default(100),
     summary: z.string().optional(),
+    description: z.string().optional(),
     repository: z.string().url().optional(),
     website: z.string().url().optional(),
     image: z

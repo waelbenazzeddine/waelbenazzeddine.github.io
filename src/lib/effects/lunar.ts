@@ -21,21 +21,15 @@ void main(){
   n=normalize(n);
   vec3 t=ry(yaw)*rx(pitch)*n;
   vec3 tex=texture2D(surface,sphereUV(t)).rgb;
-  vec3 light=normalize(vec3(-.96,.28,-.04));
+  // Illuminate a continuous halftone phase field rather than shading rock.
+  // High thresholds isolate tiny dots; lower ones join them into winding ridges.
+  vec3 light=normalize(vec3(-.83,.48,-.28));
   float incidence=dot(n,light);
-  float illumination=pow(max(incidence,0.),.72);
-  float terrain=(tex.r-.5)*.24;
-  float micro=tex.g;
-  float speck=tex.b;
-  // Granular silver on the sunlit surface, with a low earthshine on the far side.
-  float textureTone=clamp(.27 + terrain + micro*.72, 0.,1.);
-  float stipple=smoothstep(.35,.68,speck+illumination*.17);
-  float softShadow=.035+.016*max(n.z,0.)+.028*tex.r;
-  float brightness=softShadow+illumination*(.14+.66*textureTone)*mix(.38,1.14,stipple);
-  brightness+=pow(max(0.,incidence),1.7)*.07;
-  float limb=pow(1.-max(n.z,0.),7.)*(.015+.075*max(incidence,0.));
-  brightness+=limb;
-  vec3 tint=mix(vec3(.87,.91,.98),vec3(1.0,.987,.958),illumination*.54);
+  float illumination=pow(max(incidence,0.),.68);
+  float cut=.94-.68*illumination;
+  float mark=smoothstep(cut-.08,cut+.08,tex.r);
+  float brightness=.026+.028*illumination+mark*(.104+.67*pow(illumination,.55));
+  vec3 tint=vec3(.92,.94,.98);
   float alpha=1.-smoothstep(1.-aa,1.+aa,r);
   gl_FragColor=vec4(clamp(tint*brightness,0.,1.),alpha);
 }`;

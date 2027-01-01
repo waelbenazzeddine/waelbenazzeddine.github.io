@@ -28,7 +28,7 @@ test('content, navigation, project warning and real illustration', async ({
     /Wael\s+Benazzeddine\./,
   );
   await expect(page.locator('#about')).not.toContainText(/ranked|ranking|2nd/);
-  await expect(page.locator('.incoming li')).toHaveText([
+  await expect(page.locator('.incoming-name')).toHaveText([
     'Unspoil',
     'PISA',
     'Composites',
@@ -184,18 +184,35 @@ test('WebGL unavailable leaves original poster', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('cursor texture responds only while in motion', async ({ page }) => {
+test('cursor wake changes real pixels, fades at rest and respects motion preference', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const tex = page.locator('[data-texture]');
-  await page.mouse.move(600, 150);
+  const clip = { x: 430, y: 112, width: 340, height: 110 };
+  await page.evaluate(() => document.fonts.ready);
+  const baseline = await page.screenshot({ clip });
+  await page.mouse.move(455, 132);
+  await page.mouse.move(742, 175, { steps: 20 });
   await expect
     .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)))
     .toBeGreaterThan(0.03);
+  expect(
+    changedFraction(baseline, await page.screenshot({ clip })),
+  ).toBeGreaterThan(0.001);
   await expect
     .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
       timeout: 2500,
     })
     .toBe(0);
+  expect(
+    changedFraction(baseline, await page.screenshot({ clip })),
+  ).toBeLessThan(0.001);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(455, 132);
+  await page.mouse.move(742, 175, { steps: 10 });
+  await expect(tex).not.toBeVisible();
 });
 
 test('accessibility automated checks on both pages', async ({ page }) => {

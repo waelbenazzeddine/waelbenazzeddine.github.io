@@ -36,9 +36,9 @@ Open the URL printed by Astro. Tests run against the built site. The preview is 
 
 ## GitHub Pages
 
-This repository is intended for `https://waelbenazzeddine.github.io/`. Build and tests run on pushes and pull requests. Publication is intentionally **manual**: after reviewing the site, in Settings → Pages select GitHub Actions as the source, then Actions → Build and publish → Run workflow (main). The workflow publishes only on manual dispatch. The existing Taharri project site remains separate at `/taharri/`.
+This repository is intended for `https://waelbenazzeddine.github.io/`. Build and tests run on pushes and pull requests. Publication runs automatically after successful build and tests on main pushes (and can also be started manually). In Settings → Pages select GitHub Actions as the source. The existing Taharri project site remains separate at `/taharri/`.
 
-To roll back, revert the problematic commit and dispatch the workflow again. Link the URL from the GitHub profile README and website field only after the site is approved and accessible.
+To roll back, revert the problematic commit on main. Link the URL from the GitHub profile README and website field only after the site is approved and accessible.
 
 ## Credits and checks
 

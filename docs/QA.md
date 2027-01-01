@@ -7,25 +7,19 @@ Production build tested locally using Chromium headless with software ANGLE/WebG
 - `npm run check`: 22 files, zero errors, warnings or hints.
 - `npm run lint`: Prettier check passed.
 - `npm run build`: three generated pages, sitemap contains only home and Taharri.
-- Playwright: 16/16 passed (18.2 s). Tests include seven viewport widths (320–1920 CSS px), nav and project detail, image loading, both rails returning exactly to baseline, character animation semantics, lunar movement and pause, reduced motion, no JS and unavailable WebGL, cursor grain, axe checks on both pages, and published-route filtering. Pause uses pixel tolerance to ignore insignificant compositor dithering.
+- Playwright: 16 tests; the second visual iteration adds a pixel-level cursor wake check. Tests include seven viewport widths (320–1920 CSS px), nav and project detail, image loading, both rails returning exactly to baseline, character animation semantics, lunar movement and pause, reduced motion, no JS and unavailable WebGL, animated cursor wake, axe checks on both pages, and published-route filtering. Pause uses pixel tolerance to ignore insignificant compositor dithering.
 - Axe WCAG A/AA tag set: no automated violations on home and project in reduced-motion mode. This is not a WCAG certification.
 
 ## Visual check
 
-Compared actual browser captures against the Lunar Atlas mockup and the supplied three recordings. Fixed missing font glyphs by using CSS arrow/pause icons; moved the internship status into the first screen; kept impact of pointer texture low over text; verified a real dark-version screenshot of Taharri. Recorded the rails, hover, local grain and surface rotation/drag from the real built page at 1280×720. The video is a 10 fps sampling of the browser interaction, not a frame-rate benchmark.
+Compared actual browser captures against the Lunar Atlas mockup and the supplied three recordings. Fixed missing font glyphs by using CSS arrow/pause icons; moved the internship status into the first screen; kept impact of pointer texture low over text; verified a real dark-version screenshot of Taharri. Recorded the rails, hover, local iridescent wake and surface rotation/drag from the real built page at 1280×720. The video is a 10 fps sampling of the browser interaction, not a frame-rate benchmark.
 
-## Local performance sample
+## Visual iteration 2
 
-Unthrottled local HTTP, one run per viewport; not Lighthouse or real-user field data. Response body sizes exclude the HTML navigation response. Initial essential assets (CSS, poster, entry script, three local fonts, cursor grain on fine pointer) total approximately 147 kB uncompressed on desktop; the HTML adds a small inline script and the page markup. Deferred 3-D module ~5.6 kB uncompressed (2.6 kB gzip), material image ~209 kB compressed WebP, lazy Taharri capture ~63 kB. The material and lazy project image account for most total resources.
+The revised sphere uses an original periodic halftone phase field (approximately 825 kB WebP), with stippled dark areas and illuminated organic labyrinth ridges. Desktop and mobile Chromium captures were inspected at 1440, 390 and 320 CSS px. The cursor effect was replaced with a movement-driven interference wake; its screenshot changed actual pixels and returned to baseline when idle. The extra WebGL shader draws only in the bounds of the recent pointer path, caps canvas size and skips coarse pointers and reduced motion. The prior material and grain resource are no longer used.
 
-| Viewport | LCP (local) | CLS | Subresource transfer |
-|---|---:|---:|---:|
-| 1440 × 900 | 276 ms | 0.0016 | 427 kB |
-| 390 × 844 | 100 ms | 0 | 390 kB |
-| 320 × 800 | 80 ms | 0 | 390 kB |
-
-Desktop software rendering reported 225 ms total long-task duration during this short load sample; mobile emulation reported zero. This environment cannot certify hardware GPU cost or INP. The renderer is lazy, resolution-capped, suspended outside the viewport or a visible tab, and optional because a static poster is always available. Lighthouse mobile 3-run verification and real hardware/browser review remain for the release gate.
+These are unthrottled local Chromium software-rendered checks, not real GPU or field-performance benchmarks. The original LCP sample no longer applies to the revised assets. Real Safari/Firefox/device checks and real-world performance measurements remain desirable.
 
 ## Release gate
 
-Owner approval of visual effects and public texts, verification of approved CV and email if they are to be displayed, real-device/browser testing, Pages deployment permission and public URL check. Initial source commit does not dispatch the deploy workflow.
+Main pushes publish after successful build and tests once GitHub Pages is configured to GitHub Actions. The portfolio should be checked at its public URL after the deployment completes. The owner has authorized the publication; the actual text remains editable and no unapproved CV or email has been published.

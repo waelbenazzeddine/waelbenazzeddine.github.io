@@ -5,7 +5,8 @@ const { project, first = false } = Astro.props as {
   project: CollectionEntry<'projects'>;
   first?: boolean;
 };
-const { title, summary, image, warning, warningShort } = project.data;
+const { title, summary, description, image, warning, warningShort } =
+  project.data;
 const href = '/projects/' + project.id + '/';
 ---
 
@@ -14,6 +15,7 @@ const href = '/projects/' + project.id + '/';
     <a href={href}>{title}</a>
   </h3>
   {summary && <p class="summary">{summary}</p>}
+  {description && <p class="description">{description}</p>}
   {warning && <p class="review">{warningShort ?? warning}</p>}
   <ScrambleLink href={href} label="View project" />
   {image && (
@@ -48,6 +50,11 @@ const href = '/projects/' + project.id + '/';
     font-size: clamp(1.05rem, 1.45vw, 1.3rem);
     color: var(--text);
     line-height: 1.45;
+  }
+  .description {
+    color: var(--paper);
+    margin-top: 12px;
+    line-height: 1.65;
   }
   .review {
     margin-top: 8px;
