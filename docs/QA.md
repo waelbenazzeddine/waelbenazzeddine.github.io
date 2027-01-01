@@ -20,6 +20,10 @@ The revised sphere uses an original periodic halftone phase field (approximately
 
 These are unthrottled local Chromium software-rendered checks, not real GPU or field-performance benchmarks. The original LCP sample no longer applies to the revised assets. Real Safari/Firefox/device checks and real-world performance measurements remain desirable.
 
+## Visual iteration 3 — fluid refraction
+
+The owner-provided recording exposed an opaque, rectangular coloured wake on the deployed site. The segment/interference shader has been removed. The new fluid engine uses recurrent velocity, pressure and dye fields; the resulting displacement map is applied natively to the live DOM in a cropped backdrop lens. The optical overlay uses explicit premultiplied alpha. Chromium captures show advection and softened iridescent contours, real deformation/colour splitting of the heading and a full return to baseline at rest. The regression test isolates the refraction from the coloured canvas and checks unchanged remote pixels. No Safari, Firefox or physical GPU performance claim is made.
+
 ## Release gate
 
 Main pushes publish after successful build and tests once GitHub Pages is configured to GitHub Actions. The portfolio should be checked at its public URL after the deployment completes. The owner has authorized the publication; the actual text remains editable and no unapproved CV or email has been published.

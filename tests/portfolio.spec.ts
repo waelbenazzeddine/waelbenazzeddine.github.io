@@ -3,21 +3,30 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 import { PNG } from 'pngjs';
 
-function changedFraction(a: Buffer, b: Buffer) {
+function changedFraction(
+  a: Buffer,
+  b: Buffer,
+  region?: { x: number; y: number; width: number; height: number },
+) {
   const A = PNG.sync.read(a);
   const B = PNG.sync.read(b);
   expect([A.width, A.height]).toEqual([B.width, B.height]);
+  const area = region ?? { x: 0, y: 0, width: A.width, height: A.height };
   let changed = 0;
-  for (let i = 0; i < A.data.length; i += 4)
-    if (
-      Math.max(
-        Math.abs(A.data[i] - B.data[i]),
-        Math.abs(A.data[i + 1] - B.data[i + 1]),
-        Math.abs(A.data[i + 2] - B.data[i + 2]),
-      ) > 3
-    )
-      changed++;
-  return changed / (A.width * A.height);
+  for (let y = area.y; y < area.y + area.height; y++) {
+    for (let x = area.x; x < area.x + area.width; x++) {
+      const i = (y * A.width + x) * 4;
+      if (
+        Math.max(
+          Math.abs(A.data[i] - B.data[i]),
+          Math.abs(A.data[i + 1] - B.data[i + 1]),
+          Math.abs(A.data[i + 2] - B.data[i + 2]),
+        ) > 3
+      )
+        changed++;
+    }
+  }
+  return changed / (area.width * area.height);
 }
 
 test('content, navigation, project warning and real illustration', async ({
@@ -184,35 +193,69 @@ test('WebGL unavailable leaves original poster', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('cursor wake changes real pixels, fades at rest and respects motion preference', async ({
+test('fluid really refracts live typography, leaves remote pixels intact and clears at rest', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const tex = page.locator('[data-texture]');
-  const clip = { x: 430, y: 112, width: 340, height: 110 };
+  const lens = page.locator('[data-refraction]');
+  const map = page.locator('[data-fluid-map]');
   await page.evaluate(() => document.fonts.ready);
-  const baseline = await page.screenshot({ clip });
-  await page.mouse.move(455, 132);
-  await page.mouse.move(742, 175, { steps: 20 });
-  await expect
-    .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)))
-    .toBeGreaterThan(0.03);
-  expect(
-    changedFraction(baseline, await page.screenshot({ clip })),
-  ).toBeGreaterThan(0.001);
+  await page
+    .getByRole('button', { name: 'Pause lunar rotation' })
+    .evaluate((el: HTMLButtonElement) => el.click());
+  await expect(lens).not.toBeVisible({ timeout: 5000 });
+  const clip = { x: 445, y: 306, width: 220, height: 106 };
+  const remote = { x: 80, y: 115, width: 185, height: 90 };
+  const baseline = await page.screenshot();
+  // Coalesced input in one task makes the test deterministic even with
+  // software WebGL. It exercises exactly the actual pointer event handler.
+  await page.evaluate(() => {
+    for (const [x, y] of [
+      [470, 290],
+      [492, 310],
+      [518, 325],
+      [550, 341],
+      [585, 358],
+      [620, 384],
+      [595, 400],
+      [550, 420],
+      [517, 392],
+    ]) {
+      document.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: x,
+          clientY: y,
+          pointerType: 'mouse',
+          bubbles: true,
+        }),
+      );
+    }
+  });
+  await expect(lens).toBeVisible({ timeout: 5000 });
+  await expect(map).toHaveAttribute('href', /^data:image\/png;base64,/);
+  // Remove the optical highlight canvas temporarily: if pixels still change,
+  // the actual backdrop text is being refracted, not merely painted over.
+  await tex.evaluate((el) => (el.style.visibility = 'hidden'));
+  const active = await page.screenshot();
+  expect(changedFraction(baseline, active, clip)).toBeGreaterThan(0.005);
+  expect(changedFraction(baseline, active, remote)).toBeLessThan(0.001);
+  await tex.evaluate((el) => (el.style.visibility = ''));
+  await expect(lens).not.toBeVisible({ timeout: 5000 });
   await expect
     .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
-      timeout: 2500,
+      timeout: 5000,
     })
     .toBe(0);
-  expect(
-    changedFraction(baseline, await page.screenshot({ clip })),
-  ).toBeLessThan(0.001);
+  expect(changedFraction(baseline, await page.screenshot(), clip)).toBeLessThan(
+    0.001,
+  );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.mouse.move(455, 132);
   await page.mouse.move(742, 175, { steps: 10 });
   await expect(tex).not.toBeVisible();
+  await expect(lens).not.toBeVisible();
 });
 
 test('accessibility automated checks on both pages', async ({ page }) => {
