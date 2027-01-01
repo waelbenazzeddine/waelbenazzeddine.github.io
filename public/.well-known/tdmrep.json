@@ -1,0 +1,38 @@
+[
+  {
+    "location": "/$",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/?",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/index.html",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/404.html",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/projects",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/works",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/laboratory",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/_astro/",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/assets/",
+    "tdm-reservation": 1
+  }
+]

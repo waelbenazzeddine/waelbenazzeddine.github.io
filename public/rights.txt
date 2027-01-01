@@ -1,0 +1,30 @@
+Copyright (c) 2027 Wael Benazzeddine. All rights reserved.
+
+Lunar Atlas — personal portfolio.
+
+This publicly viewable repository and its deployed portfolio are not offered
+under an open-source or open-content license. To the extent that Wael
+Benazzeddine holds applicable rights in the material, those rights are
+expressly reserved, including rights in original source code, visual design,
+composition, artwork, shaders, animations, interactive effects and text.
+
+No permission is granted to reproduce, redistribute, adapt, clone or create
+derivative works from protected material, whether manually, programmatically,
+or with generative AI, without the rightsholder's prior authorization.
+Automated collection for text and data mining, AI model training, fine-tuning,
+dataset creation, or reconstruction of protected material is expressly
+reserved and not authorized. Public availability is not a reuse license.
+
+Normal viewing, linking to the portfolio, and independently creating work from
+general ideas or techniques without copying protected expression are unaffected.
+This notice does not restrict rights granted by applicable law, GitHub's
+Terms of Service (including viewing and forking where applicable), existing
+valid licenses, or the licenses of third-party material. Third-party
+dependencies, fonts, assets and quoted material remain subject to their own
+terms; no ownership of such material is asserted here. See docs/licenses/.
+
+The owner and agents or collaborators expressly authorized by the owner may
+maintain and develop this portfolio within the scope of that authorization.
+
+Requests for permission may be made via the owner's public profile:
+https://github.com/waelbenazzeddine

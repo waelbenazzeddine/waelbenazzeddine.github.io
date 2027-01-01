@@ -31,6 +31,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta
+      name="copyright"
+      content="Copyright © 2027 Wael Benazzeddine. All rights reserved."
+    />
+    <meta name="tdm-reservation" content="1" />
+    <meta name="robots" content="noai, noimageai" />
+    <!-- Public visibility is not a reuse license. Rights: /rights.txt. -->
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#09090b" />
     <link rel="canonical" href={canonical} />

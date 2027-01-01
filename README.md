@@ -2,6 +2,12 @@
 
 Personal portfolio built with Astro and TypeScript. The Lunar Atlas visual direction uses an original, procedurally generated sphere and three small pointer interactions. The site has no visitor analytics, backend or external font requests.
 
+## Rights and reuse
+
+**All rights reserved. This is a personal portfolio, not an open-source site template.** No permission to reproduce its protected code, original design, assets, animations or text (including via generative AI) is granted by public access. Text/data mining and AI training rights are expressly reserved. See [LICENSE](LICENSE) and [AGENTS.md](AGENTS.md). Applicable law, GitHub's terms, third-party licenses and work expressly authorized by the owner remain unaffected.
+
+The deployed site publishes the rights notice, a TDM reservation, and targeted AI crawler exclusions. The rules apply to this portfolio's paths; ordinary search indexing and independent project sites remain available. When adding new portfolio routes, extend both `public/robots.txt` and `public/.well-known/tdmrep.json` as appropriate. These are rights and crawler preference signals, not access controls.
+
 ## Local development
 
 Node.js 22.12+ and npm are required.

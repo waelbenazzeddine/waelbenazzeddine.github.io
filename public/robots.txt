@@ -1,3 +1,25 @@
+# Lunar Atlas — targeted AI crawler exclusions.
+# This origin also hosts independent GitHub Pages project sites.
+# Restrict only portfolio paths; preserve ordinary search indexing.
+# Rights: https://waelbenazzeddine.github.io/rights.txt
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Bytespider
+User-agent: Amazonbot
+Disallow: /$
+Disallow: /?
+Disallow: /index.html
+Disallow: /404.html
+Disallow: /projects
+Disallow: /works
+Disallow: /laboratory
+Disallow: /_astro/
+Disallow: /assets/
+
 User-agent: *
 Allow: /
 Sitemap: https://waelbenazzeddine.github.io/sitemap-index.xml
