@@ -56,7 +56,9 @@ export function initRails() {
       raf = 0;
       if (!visible || document.hidden || !fine.matches || reduced.matches)
         return reset();
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      // Exponential relaxation is stable at arbitrary timesteps. Use elapsed
+      // wall time so a delayed animation frame does not stretch the decay.
+      const dt = Math.min(0.5, Math.max(0.001, (now - last) / 1000));
       last = now;
       const rect = rail.getBoundingClientRect();
       let moving = false;

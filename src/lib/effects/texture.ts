@@ -585,6 +585,14 @@ export function initTexture() {
       const now = performance.now(),
         x = e.clientX,
         y = e.clientY;
+      // The top and bottom rails have their own distinct interaction.
+      // Entering either rail clears the lens and never injects momentum.
+      const docY = window.scrollY + y;
+      if (docY < 64 || document.documentElement.scrollHeight - docY < 64) {
+        if (raf) reset();
+        else previous = null;
+        return;
+      }
       if (!previous || now - previous.time > 500) {
         previous = { x, y, time: now };
         return;
