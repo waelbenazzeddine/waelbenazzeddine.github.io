@@ -552,12 +552,15 @@ export function initTexture() {
     lastInput = 0;
   let previous: { x: number; y: number; time: number } | null = null;
   let pending: Point[] = [];
+  let pulse: { x: number; y: number; start: number; angle: number } | null =
+    null;
   const allowed = () => fine.matches && !reduced.matches && !document.hidden;
 
   function reset() {
     cancelAnimationFrame(raf);
     raf = 0;
     pending = [];
+    pulse = null;
     previous = null;
     solver?.clear();
   }
@@ -572,6 +575,36 @@ export function initTexture() {
     if (elapsed < 12) {
       raf = requestAnimationFrame(frame);
       return;
+    }
+    if (pulse) {
+      const progress = (now - pulse.start) / 240;
+      if (progress >= 1) {
+        pulse = null;
+      } else {
+        const ringCount = MAX_SPLATS;
+        const baseRadius = 8 + progress * 34;
+        const strength = 0.96 - progress * 0.38;
+        const speed = 340 * (1 - progress * 0.25);
+        for (let i = 0; i < ringCount; i++) {
+          const theta =
+            pulse.angle + progress * 0.55 + (i / ringCount) * Math.PI * 2;
+          // Mild low-frequency modulation keeps the expanding meniscus fluid rather than mechanical.
+          const r =
+            baseRadius *
+            (1 + 0.06 * Math.cos(theta * 2) + 0.04 * Math.sin(theta * 3));
+          const c = Math.cos(theta),
+            s = Math.sin(theta);
+          pending.push({
+            x: pulse.x + c * r,
+            y: pulse.y + s * r,
+            vx: (c * 0.78 - s * 0.62) * speed,
+            vy: (s * 0.78 + c * 0.62) * speed,
+            strength,
+          });
+        }
+        if (pending.length > MAX_SPLATS) pending = pending.slice(-MAX_SPLATS);
+        lastInput = now;
+      }
     }
     const idle = now - lastInput;
     if (idle > 2000) {
@@ -638,6 +671,41 @@ export function initTexture() {
         });
       }
       if (pending.length > MAX_SPLATS) pending = pending.slice(-MAX_SPLATS);
+      previous = { x, y, time: now };
+      lastInput = now;
+      if (!raf) {
+        last = now - 16;
+        raf = requestAnimationFrame(frame);
+      }
+    },
+    { passive: true },
+  );
+
+  // Clicking anywhere outside the rails and lunar stage seeds an expanding
+  // radial meniscus halo using the same incompressible fluid solver.
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!allowed() || e.pointerType === 'touch' || e.button !== 0) return;
+      if (e.target instanceof Element && e.target.closest('[data-lunar]'))
+        return;
+      const x = e.clientX,
+        y = e.clientY;
+      const docY = window.scrollY + y;
+      if (docY < 64 || document.documentElement.scrollHeight - docY < 64)
+        return;
+      if (!attempted) {
+        attempted = true;
+        try {
+          solver = createSolver(surface);
+        } catch {
+          solver = null;
+        }
+      }
+      if (!solver || solver.lost()) return;
+      const now = performance.now();
+      const angle = (now * 0.0017) % (Math.PI * 2);
+      pulse = { x, y, start: now, angle };
       previous = { x, y, time: now };
       lastInput = now;
       if (!raf) {

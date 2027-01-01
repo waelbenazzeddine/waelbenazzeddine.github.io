@@ -19,7 +19,7 @@ export const profile = {
     "Outside school, I tutor mathematics privately with Théorème Réussite (from middle school to undergraduate level) and write statistical and numerical software in Python, R, SQL, and TypeScript. I'm also fascinated by space, which is why this site takes its visual cues from the Moon.",
   ],
   availability:
-    'Seeking a 2–3 month internship in Machine Learning, Data Science, or AI Research (June–August 2027), open to international relocation.',
+    'Looking for a 2–3 month internship in Machine Learning, Data Science, or AI Research (June–August 2027), open to international relocation.',
   education: [
     {
       date: 'Jan – May 2027',
@@ -33,7 +33,7 @@ export const profile = {
       date: 'Sep 2025 – Jun 2028',
       institution: 'ENSAI',
       detail:
-        'MSc in Statistics, Data Science & Engineering (ATPA research track) — Rennes, France',
+        'MSc in Statistics, Data Science & Engineering (ATPA research track) — Ranked 2nd out of 170 in Year 1 — Rennes, France',
       logo: '/assets/logo-ensai.svg',
       logoAlt: 'ENSAI emblem',
     },

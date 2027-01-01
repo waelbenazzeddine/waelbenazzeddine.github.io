@@ -11,10 +11,7 @@ import { cv } from '../../data/cv';
 >
   <article class="wrap cv-page" aria-labelledby="cv-title">
     <header class="page-head">
-      <div class="head-top">
-        <h1 id="cv-title">Curriculum Vitae</h1>
-        <p class="small meta">{cv.location} · ENSAI · HKU Spring 2027</p>
-      </div>
+      <h1 id="cv-title">Curriculum Vitae</h1>
       <p class="lead">{cv.summary}</p>
       <div class="cv-actions">
         {profile.cvPdf && (
@@ -144,21 +141,53 @@ import { cv } from '../../data/cv';
 
     <section class="cv-section rule" aria-labelledby="cv-skills">
       <div class="section-label">
-        <h2 id="cv-skills">Technical skills &amp; languages</h2>
+        <h2 id="cv-skills">Technical skills</h2>
       </div>
-      <dl class="skills-list">
+      <div class="skills-groups">
         {cv.skills.map((group) => (
           <div class="skill-row">
-            <dt>{group.label}</dt>
-            <dd>{group.items}</dd>
+            <h3 class="group-label">{group.label}</h3>
+            <ul class="skill-items">
+              {group.items.map((item) => (
+                <li>
+                  <span class="skill-name">{item.name}</span>
+                  {item.detail && (
+                    <span class="skill-detail">{item.detail}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
-      </dl>
+      </div>
+    </section>
+
+    <section class="cv-section rule" aria-labelledby="cv-languages">
+      <div class="section-label">
+        <h2 id="cv-languages">Languages</h2>
+      </div>
+      <ul class="lang-list">
+        {cv.languages.map((lang) => (
+          <li class="lang-row">
+            <div class="lang-main">
+              <span class="lang-name">{lang.name}</span>
+              <span class="small lang-level">{lang.level}</span>
+            </div>
+            {lang.certifications && lang.certifications.length > 0 && (
+              <div class="lang-certs">
+                {lang.certifications.map((cert) => (
+                  <span class="cert-score">{cert}</span>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
 
     {profile.cvPdf && (
       <div class="cv-bottom rule">
-        <p class="small">One-page LaTeX edition</p>
+        <p class="small">Full one-page PDF</p>
         <ScrambleLink
           href={profile.cvPdf}
           label="Download PDF"
@@ -177,21 +206,11 @@ import { cv } from '../../data/cv';
   .page-head {
     padding-bottom: clamp(32px, 4.5vw, 56px);
   }
-  .head-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px 24px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
   h1 {
     font-size: clamp(42px, 6vw, 80px);
     line-height: 1.04;
     letter-spacing: -0.055em;
-  }
-  .meta {
-    color: var(--muted);
+    margin-bottom: 16px;
   }
   .lead {
     font-size: clamp(1.04rem, 1.4vw, 1.2rem);
@@ -326,16 +345,16 @@ import { cv } from '../../data/cv';
   .entry-action {
     margin-top: 8px;
   }
-  .skills-list {
-    margin: 0;
+  .skills-groups {
     display: grid;
   }
   .skill-row {
     display: grid;
-    grid-template-columns: minmax(110px, 140px) minmax(0, 1fr);
-    gap: 8px 24px;
-    padding: 16px 0;
+    grid-template-columns: minmax(112px, 138px) minmax(0, 1fr);
+    gap: 10px 28px;
+    padding: 20px 0;
     border-top: 1px solid var(--rule);
+    align-items: start;
   }
   .skill-row:first-child {
     border-top: 0;
@@ -344,16 +363,76 @@ import { cv } from '../../data/cv';
   .skill-row:last-child {
     padding-bottom: 0;
   }
-  dt {
-    font: 400 0.82rem/1.6 var(--mono);
+  .group-label {
+    font: 400 0.82rem/1.8 var(--mono);
+    letter-spacing: 0;
     color: var(--muted);
-    padding-top: 2px;
   }
-  dd {
-    margin: 0;
-    color: var(--paper);
-    font-size: 0.98rem;
-    line-height: 1.6;
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+  }
+  .skill-items li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .skill-name {
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .skill-detail {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .lang-list {
+    display: grid;
+  }
+  .lang-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+    padding: 18px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .lang-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .lang-row:last-child {
+    padding-bottom: 0;
+  }
+  .lang-main {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .lang-name {
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .lang-level {
+    color: var(--muted);
+  }
+  .lang-certs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cert-score {
+    font: 400 0.84rem/1.3 var(--mono);
+    color: var(--text);
+    padding: 6px 11px;
+    border: 1px solid var(--control);
+    background: var(--deep);
+    letter-spacing: -0.01em;
   }
   .cv-bottom {
     padding-top: 28px;
@@ -381,7 +460,7 @@ import { cv } from '../../data/cv';
     }
     .skill-row {
       grid-template-columns: 1fr;
-      gap: 4px;
+      gap: 8px;
     }
     .entry-head {
       grid-template-columns: 1fr;

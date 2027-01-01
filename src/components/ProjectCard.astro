@@ -161,6 +161,11 @@ const href = '/projects/' + project.id + '/';
     width: 100%;
     height: 100%;
     object-fit: contain;
+    transform: rotate(0deg);
+    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .project-disclosure[open] .project-logo img {
+    transform: rotate(360deg);
   }
   .disclosure-title {
     font-size: clamp(32px, 3.8vw, 52px);

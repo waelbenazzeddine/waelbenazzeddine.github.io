@@ -121,7 +121,12 @@ test('home expandable selected work, school logos, CV page & PDF, All works, Lab
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     /Wael\s+Benazzeddine\./,
   );
-  await expect(page.locator('#about')).not.toContainText(/ranked|ranking|2nd/);
+  await expect(page.locator('#about .education')).toContainText(
+    'Ranked 2nd out of 170',
+  );
+  await expect(page.locator('#work')).not.toContainText(
+    'I keep incoming projects and the full archive',
+  );
 
   // Deepened obsidian black background (#030304).
   const bg = await page.evaluate(
@@ -167,11 +172,15 @@ test('home expandable selected work, school logos, CV page & PDF, All works, Lab
   );
   await expect(disclosure.locator('.disclosure-body')).toBeHidden();
 
-  // Clicking expands to reveal description, View project link, and real screenshot.
+  // Clicking expands to reveal description, View project link, real screenshot,
+  // and rotates the Taharri blossom mark by 360 degrees.
   await disclosure.locator('summary').click();
   await expect(disclosure).toHaveAttribute('open', '');
   await expect(disclosure.locator('.disclosure-body')).toBeVisible();
   await expect(disclosure.locator('.description')).toBeVisible();
+  await expect
+    .poll(() => taharriLogo.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe('none');
   await expect(
     disclosure.getByRole('link', { name: 'View project', exact: true }),
   ).toBeVisible();
@@ -211,8 +220,19 @@ test('home expandable selected work, school logos, CV page & PDF, All works, Lab
   );
   await expect(page.locator('main')).toContainText('Lycée Paul Cézanne');
   await expect(page.locator('main')).toContainText('Théorème Réussite');
-  await expect(page.locator('main')).toContainText('TOEIC 990/990');
-  await expect(page.locator('main')).not.toContainText(/ranked 2nd/i);
+  await expect(page.locator('main')).toContainText(
+    'Ranked 2nd out of 170 students in Year 1.',
+  );
+  await expect(page.locator('main')).not.toContainText(
+    'Avignon, France · ENSAI · HKU Spring 2027',
+  );
+  await expect(page.locator('[aria-labelledby="cv-skills"]')).not.toContainText(
+    'TypeScript',
+  );
+  await expect(page.locator('.cert-score')).toHaveText([
+    'TOEIC 990/990',
+    'IELTS 7.5',
+  ]);
 
   const pdfLink = page.getByRole('link', { name: 'Download PDF' }).first();
   await expect(pdfLink).toHaveAttribute(
@@ -559,6 +579,42 @@ test('fluid moves behind typography without refracting it and clears at rest', a
   await page.mouse.move(455, 132);
   await page.mouse.move(742, 175, { steps: 10 });
   await expect(tex).not.toBeVisible();
+});
+
+test('clicking triggers an expanding iridescent halo behind content and clears at rest', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const tex = page.locator('[data-texture]');
+  await page.evaluate(() => document.fonts.ready);
+  await page
+    .getByRole('button', { name: 'Pause lunar rotation' })
+    .evaluate((el: HTMLButtonElement) => el.click());
+  const haloRegion = { x: 420, y: 120, width: 360, height: 320 };
+  const remote = { x: 80, y: 650, width: 160, height: 100 };
+  const baseline = await page.screenshot();
+
+  await page.mouse.click(600, 280);
+
+  await expect
+    .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
+      timeout: 4000,
+    })
+    .toBeGreaterThan(0.03);
+  await page.waitForTimeout(240);
+  const active = await page.screenshot();
+  expect(changedFraction(baseline, active, haloRegion)).toBeGreaterThan(0.002);
+  expect(changedFraction(baseline, active, remote)).toBeLessThan(0.001);
+
+  await expect
+    .poll(() => tex.evaluate((el) => Number(getComputedStyle(el).opacity)), {
+      timeout: 5000,
+    })
+    .toBe(0);
+  expect(
+    changedFraction(baseline, await page.screenshot(), haloRegion),
+  ).toBeLessThan(0.001);
 });
 
 test('accessibility automated checks on all five public pages', async ({

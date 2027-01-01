@@ -26,15 +26,25 @@ export interface CvExperience {
   bullets: string[];
 }
 
+export interface CvSkillItem {
+  name: string;
+  detail?: string;
+}
+
 export interface CvSkillGroup {
   label: string;
-  items: string;
+  items: CvSkillItem[];
+}
+
+export interface CvLanguage {
+  name: string;
+  level: string;
+  certifications?: string[];
 }
 
 export const cv = {
-  location: 'Avignon, France',
   summary:
-    'Second-year MSc engineering student at ENSAI specializing in statistics, data science, and machine learning (Advanced Statistical Learning Theory & Applications research track). Seeking a 2–3 month internship in Machine Learning, Data Science, or AI Research from June to August 2027, open to international relocation.',
+    'Second-year MSc engineering student at ENSAI on the Advanced Statistical Learning Theory & Applications research track, focusing on statistics, data science, and machine learning. Looking for a 2–3 month internship in Machine Learning, Data Science, or AI Research (June–August 2027), open to international relocation.',
   education: [
     {
       institution:
@@ -46,6 +56,7 @@ export const cv = {
       logo: '/assets/logo-ensai.svg',
       logoAlt: 'ENSAI emblem',
       highlights: [
+        'Ranked 2nd out of 170 students in Year 1.',
         'Selected for the Advanced Statistical Learning Theory & Applications research track (ATPA).',
       ],
       coursework:
@@ -71,7 +82,7 @@ export const cv = {
       logo: '/assets/logo-cezanne.svg',
       logoAlt: 'Lycée Paul Cézanne emblem',
       highlights: [
-        'Two-year intensive program in mathematics, physics, and computer science preparing for French engineering school entrance examinations.',
+        'Two-year intensive program in mathematics, physics, and computer science preparing for French engineering school entrance exams.',
       ],
     },
   ] satisfies CvEducation[],
@@ -82,32 +93,32 @@ export const cv = {
       href: '/projects/taharri/',
       note: 'Calculation rules await independent scholarly review.',
       bullets: [
-        'Designed a framework for estimating historical zakat liabilities from incomplete financial records using interpolation, scenario analysis, and sensitivity analysis.',
-        'Built a multilingual, multi-currency TypeScript web application with historical exchange rates, precious metal prices, and automated tests.',
+        'Built a framework to estimate historical zakat from incomplete financial records using interpolation, scenario comparison, and sensitivity analysis.',
+        'Implemented a multilingual, multi-currency TypeScript web app with historical exchange rates, precious metal prices, and automated tests.',
       ],
     },
     {
       title: 'Statistical Analysis of Educational Inequality in OECD Countries',
       period: 'Dec 2025 – May 2026',
       bullets: [
-        'Analyzed PISA 2022 data on 295,000+ students across 37 OECD countries in R using inferential and multivariate statistics; quantified a 93-point mathematics gap between socio-economic quartiles and identified cultural capital as a stronger predictor than overall socio-economic status.',
-        'Used variance decomposition to attribute 91% of performance disparities to within-country differences, and applied PCA and hierarchical clustering to identify four educational-system profiles balancing academic excellence and social equity.',
+        'Analyzed PISA 2022 data from 295,000+ students across 37 OECD countries in R, finding a 93-point math gap between extreme socio-economic quartiles and showing cultural capital predicts scores better than overall socio-economic status.',
+        'Used variance decomposition to show 91% of score disparities occur within countries, then applied PCA and hierarchical clustering to group education systems into four profiles across performance and equity.',
       ],
     },
     {
       title: 'Sports Competition Management Application — Python',
       period: 'Jan 2026 – May 2026',
       bullets: [
-        'Developed an object-oriented Python application for CSV import, tournament management, and athlete performance statistics.',
-        'Designed the class architecture in PlantUML and used pytest with mock datasets to verify algorithmic logic and data integrity.',
+        'Built an object-oriented Python application for CSV import, tournament scheduling, and athlete performance statistics.',
+        'Designed the class architecture in PlantUML and wrote pytest suites with mock datasets to verify the logic and data integrity.',
       ],
     },
     {
       title: 'Numerical Modeling of Carbon-Nanotube Composites',
       period: '2024 – 2025',
       bullets: [
-        'Built discrete-lattice and continuous-medium Python simulations of electrical conductivity using graph theory to model quantum tunneling.',
-        'Manufactured composite samples and compared experimental measurements against model predictions.',
+        'Wrote discrete-lattice and continuous-medium Python simulations of electrical conductivity, using graph theory to model quantum tunneling.',
+        'Manufactured composite samples and compared measured conductivity against the simulations.',
       ],
     },
   ] satisfies CvProject[],
@@ -118,30 +129,57 @@ export const cv = {
       location: 'Remote',
       period: 'Oct 2025 – Present',
       bullets: [
-        'Deliver individualized mathematics instruction to three students, from middle school to second-year undergraduate management (L2).',
-        "Diagnose learning gaps, design targeted lessons, and track outcomes; raised one Grade 8 student's average from 12/20 to 16/20.",
+        'Teach individualized mathematics lessons to three students, from middle school to second-year undergraduate management (L2).',
+        'Identify gaps, plan targeted exercises, and follow progress; helped a Grade 8 student raise their average from 12/20 to 16/20.',
       ],
     },
   ] satisfies CvExperience[],
   skills: [
     {
       label: 'Programming',
-      items:
-        'Python (OOP, algorithms, data structures, recursion), R, SQL, TypeScript',
+      items: [
+        { name: 'Python', detail: 'OOP, algorithms, data structures' },
+        { name: 'R' },
+        { name: 'SQL' },
+      ],
     },
     {
       label: 'Methods',
-      items:
-        'Machine learning (supervised & unsupervised), first-order convex optimization, regression & GLMs, statistical & causal inference, time series, PCA & hierarchical clustering, numerical simulation',
+      items: [
+        { name: 'Machine Learning', detail: 'supervised & unsupervised' },
+        { name: 'Convex Optimization', detail: 'first-order methods' },
+        { name: 'Statistical & Causal Inference' },
+        { name: 'Regression & GLMs' },
+        { name: 'Time Series' },
+        { name: 'PCA & Clustering' },
+        { name: 'Numerical Simulation' },
+      ],
     },
     {
       label: 'Tools',
-      items: 'Git, PostgreSQL, LaTeX, Quarto, PlantUML, pytest',
-    },
-    {
-      label: 'Languages',
-      items:
-        'French (native); English (C1 — TOEIC 990/990, IELTS Academic Band 7.5); Spanish (intermediate)',
+      items: [
+        { name: 'Git' },
+        { name: 'PostgreSQL' },
+        { name: 'LaTeX' },
+        { name: 'Quarto' },
+        { name: 'PlantUML' },
+        { name: 'pytest' },
+      ],
     },
   ] satisfies CvSkillGroup[],
+  languages: [
+    {
+      name: 'English',
+      level: 'C1',
+      certifications: ['TOEIC 990/990', 'IELTS 7.5'],
+    },
+    {
+      name: 'French',
+      level: 'Native',
+    },
+    {
+      name: 'Spanish',
+      level: 'Intermediate',
+    },
+  ] satisfies CvLanguage[],
 };

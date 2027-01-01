@@ -74,7 +74,6 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
         ))}
       </div>
       <div class="catalog-link rule">
-        <p>I keep incoming projects and the full archive on a separate page.</p>
         <ScrambleLink href="/works/" label="All works" />
       </div>
     </section>
@@ -221,17 +220,7 @@ const featured = selectFeaturedProjects(await getCollection('projects'));
     display: grid;
   }
   .catalog-link {
-    padding-top: 24px;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px 28px;
-    flex-wrap: wrap;
-  }
-  .catalog-link p {
-    color: var(--muted);
-    font-size: 0.96rem;
-    line-height: 1.55;
+    padding-top: 20px;
   }
   @media (max-width: 1000px) and (min-width: 721px) {
     h1 {
