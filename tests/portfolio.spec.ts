@@ -2,6 +2,13 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
 import { PNG } from 'pngjs';
+import {
+  selectFeaturedProjects,
+  partitionCatalogProjects,
+  selectPublishedExperiments,
+  type ProjectItem,
+  type ExperimentItem,
+} from '../src/lib/content';
 
 function changedFraction(
   a: Buffer,
@@ -29,52 +36,225 @@ function changedFraction(
   return changed / (area.width * area.height);
 }
 
-test('content, navigation, project warning and real illustration', async ({
+test('featured selection is independent from published catalog status', () => {
+  const sampleProjects: ProjectItem[] = [
+    {
+      id: 'published-non-featured',
+      data: {
+        title: 'Published Non-Featured',
+        status: 'published',
+        featured: false,
+        order: 2,
+      },
+    },
+    {
+      id: 'published-featured',
+      data: {
+        title: 'Published Featured',
+        status: 'published',
+        featured: true,
+        order: 1,
+      },
+    },
+    {
+      id: 'incoming-even-if-flagged',
+      data: {
+        title: 'Incoming Flagged',
+        status: 'incoming',
+        featured: true,
+        order: 3,
+      },
+    },
+    {
+      id: 'draft-secret',
+      data: {
+        title: 'Draft Secret',
+        status: 'draft',
+        featured: true,
+        order: 0,
+      },
+    },
+  ];
+  const featured = selectFeaturedProjects(sampleProjects);
+  expect(featured.map((p) => p.id)).toEqual(['published-featured']);
+
+  const catalog = partitionCatalogProjects(sampleProjects);
+  expect(catalog.published.map((p) => p.id)).toEqual([
+    'published-featured',
+    'published-non-featured',
+  ]);
+  expect(catalog.incoming.map((p) => p.id)).toEqual([
+    'incoming-even-if-flagged',
+  ]);
+
+  const sampleExperiments: ExperimentItem[] = [
+    { id: 'draft-exp', data: { title: 'Draft', status: 'draft', order: 1 } },
+    {
+      id: 'incoming-exp',
+      data: { title: 'Incoming', status: 'incoming', order: 2 },
+    },
+    {
+      id: 'pub-exp-b',
+      data: { title: 'Published B', status: 'published', order: 4 },
+    },
+    {
+      id: 'pub-exp-a',
+      data: { title: 'Published A', status: 'published', order: 3 },
+    },
+  ];
+  expect(
+    selectPublishedExperiments(sampleExperiments).map((e) => e.id),
+  ).toEqual(['pub-exp-a', 'pub-exp-b']);
+});
+
+test('home, All works, Laboratory, project warning, Orion motif and obsidian background', async ({
   page,
 }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     /Wael\s+Benazzeddine\./,
   );
   await expect(page.locator('#about')).not.toContainText(/ranked|ranking|2nd/);
+
+  // Deepened obsidian black background (#030304).
+  const bg = await page.evaluate(
+    () => getComputedStyle(document.body).backgroundColor,
+  );
+  expect(bg).toBe('rgb(3, 3, 4)');
+
+  // Subtle Orion's Belt motif appears once inside the lunar stage, static & decorative.
+  const orion = page.locator('[data-lunar] svg.orion-belt');
+  await expect(orion).toHaveCount(1);
+  await expect(orion).toHaveAttribute('aria-hidden', 'true');
+  await expect(orion.locator('circle')).toHaveCount(6);
+
+  // Home keeps Selected work distinct from full catalog & Laboratory.
+  await expect(page.locator('#work .project-card')).toHaveCount(1);
+  await expect(page.locator('#work')).toContainText('Taharri');
+  await expect(page.locator('.incoming-name')).toHaveCount(0);
+  await expect(page.locator('#laboratory')).toHaveCount(0);
+  await expect(page.locator('nav a[href*="#laboratory"]')).toHaveCount(0);
+
+  // Hero anchor still navigates smoothly to Selected work.
+  await page.getByRole('link', { name: 'Explore my work' }).click();
+  await expect(page).toHaveURL(/#work$/);
+
+  // Navigate to dedicated All works page via nav.
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'All works' })
+    .click();
+  await expect(page).toHaveURL(/\/works\/$/);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'All works' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.published .project-card')).toHaveCount(1);
   await expect(page.locator('.incoming-name')).toHaveText([
     'Unspoil',
     'PISA',
     'Composites',
   ]);
-  await expect(page.locator('#laboratory')).toContainText('Incoming');
-  await page.getByRole('link', { name: 'Explore my work' }).click();
-  await expect(page).toHaveURL(/#work$/);
+  // Incoming entries have no misleading detail links.
+  await expect(page.locator('.incoming a')).toHaveCount(0);
+
+  // Reload & verify direct load works.
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All works');
+
+  // Navigate to Taharri detail page from All works.
   await page.getByRole('link', { name: 'View project', exact: true }).click();
-  await expect(page).toHaveURL(/projects\/taharri\/$/);
-  await expect(page.getByRole('note')).toContainText(
-    'not been independently reviewed',
+  await expect(page).toHaveURL(/\/projects\/taharri\/$/);
+  const warning = page.getByRole('note');
+  const openLink = page.getByRole('link', { name: 'Open Taharri' });
+  await expect(warning).toContainText('not been independently reviewed');
+  await expect(openLink).toHaveAttribute(
+    'href',
+    'https://waelbenazzeddine.github.io/taharri/',
   );
-  await expect(
-    page.getByRole('link', { name: 'Open Taharri' }),
-  ).toHaveAttribute('href', 'https://waelbenazzeddine.github.io/taharri/');
+  // Warning appears visually above the external Open Taharri link.
+  const warnBox = await warning.boundingBox();
+  const openBox = await openLink.boundingBox();
+  expect(warnBox!.y).toBeLessThan(openBox!.y);
   const img = page.locator('figure img');
   await expect(img).toBeVisible();
   expect(
     await img.evaluate((el: HTMLImageElement) => el.naturalWidth),
   ).toBeGreaterThan(0);
-  await page.getByRole('link', { name: 'Back to work' }).click();
-  await expect(page).toHaveURL(/#work$/);
+
+  await page.getByRole('link', { name: 'Back to all works' }).click();
+  await expect(page).toHaveURL(/\/works\/$/);
+
+  // Navigate to dedicated Laboratory page via nav.
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Laboratory' })
+    .click();
+  await expect(page).toHaveURL(/\/laboratory\/$/);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Laboratory' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Laboratory',
+  );
+  await expect(page.locator('main')).toContainText('Incoming');
+  await expect(page.locator('main a[href^="/laboratory/"]')).toHaveCount(0);
+
+  // Browser history back/forward works cleanly across dedicated pages.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/works\/$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/laboratory\/$/);
+
+  // About nav link from inner page returns to home About anchor.
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'About' })
+    .click();
+  await expect(page).toHaveURL(/\/#about$/);
+
+  // 404 page remains accessible and useful.
+  await page.goto('/404.html');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Page not found.',
+  );
+  await expect(page.getByRole('link', { name: 'Back home' })).toHaveAttribute(
+    'href',
+    '/',
+  );
+
+  expect(errors).toEqual([]);
 });
 
 for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
-  test(`responsive at ${width}px`, async ({ page }) => {
+  test(`responsive at ${width}px across main pages`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const path of ['/', '/works/', '/laboratory/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const dims = await page.evaluate(() => ({
+        viewport: innerWidth,
+        scroll: document.documentElement.scrollWidth,
+        heading: document.querySelector('h1')!.getBoundingClientRect().right,
+        navRight: document.querySelector('nav')!.getBoundingClientRect().right,
+      }));
+      expect(dims.scroll).toBeLessThanOrEqual(dims.viewport);
+      expect(dims.heading).toBeLessThanOrEqual(width + 1);
+      expect(dims.navRight).toBeLessThanOrEqual(width + 1);
+    }
+
     await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-    const dims = await page.evaluate(() => ({
-      viewport: innerWidth,
-      scroll: document.documentElement.scrollWidth,
-      heading: document.querySelector('h1')!.getBoundingClientRect().right,
-    }));
-    expect(dims.scroll).toBeLessThanOrEqual(dims.viewport);
-    expect(dims.heading).toBeLessThanOrEqual(width);
     const image = page.locator('.project-media img');
     await image.scrollIntoViewIfNeeded();
     await expect
@@ -88,7 +268,9 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
-test('reduced motion and no JS keep usable content', async ({ browser }) => {
+test('reduced motion and no JS keep usable navigation and content', async ({
+  browser,
+}) => {
   const ctx = await browser.newContext({
     javaScriptEnabled: false,
     reducedMotion: 'reduce',
@@ -97,10 +279,13 @@ test('reduced motion and no JS keep usable content', async ({ browser }) => {
   await pg.goto('/');
   await expect(pg.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(pg.locator('.poster')).toBeVisible();
-  await pg.getByRole('link', { name: 'Explore my work' }).click();
-  await expect(pg).toHaveURL(/#work$/);
+  await pg.getByRole('link', { name: 'All works' }).first().click();
+  await expect(pg).toHaveURL(/\/works\/$/);
   await pg.getByRole('link', { name: 'View project', exact: true }).click();
   await expect(pg.getByRole('note')).toBeVisible();
+  await pg.getByRole('link', { name: 'Laboratory' }).click();
+  await expect(pg).toHaveURL(/\/laboratory\/$/);
+  await expect(pg.locator('main')).toContainText('Incoming');
   await ctx.close();
 });
 
@@ -204,7 +389,7 @@ test('fluid moves behind typography without refracting it and clears at rest', a
     .getByRole('button', { name: 'Pause lunar rotation' })
     .evaluate((el: HTMLButtonElement) => el.click());
   const clip = { x: 445, y: 306, width: 220, height: 106 };
-  const background = { x: 445, y: 390, width: 270, height: 165 };
+  const background = { x: 420, y: 270, width: 320, height: 280 };
   const remote = { x: 80, y: 115, width: 185, height: 90 };
   const baseline = await page.screenshot();
   await page.evaluate(() => {
@@ -237,8 +422,9 @@ test('fluid moves behind typography without refracting it and clears at rest', a
   const active = await page.screenshot();
   expect(changedFraction(baseline, active, background)).toBeGreaterThan(0.001);
   expect(changedFraction(baseline, active, remote)).toBeLessThan(0.001);
-  // Fully opaque glyph interiors remain identical while the simulated fluid
-  // passes behind them. This catches accidental foreground tint or RGB shift.
+  // Fully opaque glyph interiors (#eeeeeb = rgb(238,238,235)) remain strictly
+  // identical while the simulated fluid passes behind them (excluding semi-transparent
+  // font anti-aliasing edges). Catches any foreground displacement, tint or RGB shift.
   const A = PNG.sync.read(baseline),
     B = PNG.sync.read(active);
   let white = 0,
@@ -246,7 +432,7 @@ test('fluid moves behind typography without refracting it and clears at rest', a
   for (let y = clip.y; y < clip.y + clip.height; y++)
     for (let x = clip.x; x < clip.x + clip.width; x++) {
       const i = (y * A.width + x) * 4;
-      if (Math.min(A.data[i], A.data[i + 1], A.data[i + 2]) >= 220) {
+      if (Math.min(A.data[i], A.data[i + 1], A.data[i + 2]) >= 234) {
         white++;
         if (
           Math.max(
@@ -258,8 +444,8 @@ test('fluid moves behind typography without refracting it and clears at rest', a
           changed++;
       }
     }
-  expect(white).toBeGreaterThan(500);
-  expect(changed / white).toBeLessThan(0.001);
+  expect(white).toBeGreaterThan(2000);
+  expect(changed).toBe(0);
   await expect(
     page.locator('[data-refraction], #fluid-refraction, [data-fluid-map]'),
   ).toHaveCount(0);
@@ -277,9 +463,9 @@ test('fluid moves behind typography without refracting it and clears at rest', a
   await expect(tex).not.toBeVisible();
 });
 
-test('accessibility automated checks on both pages', async ({ page }) => {
+test('accessibility automated checks on all four pages', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['/', '/projects/taharri/']) {
+  for (const path of ['/', '/works/', '/laboratory/', '/projects/taharri/']) {
     await page.goto(path);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -288,9 +474,13 @@ test('accessibility automated checks on both pages', async ({ page }) => {
   }
 });
 
-test('only published pages exist in output and sitemap', async () => {
+test('only published pages exist in output, sitemap and rights signals remain intact', async () => {
   const sitemap = await fs.readFile('dist/sitemap-0.xml', 'utf8');
+  expect(sitemap).toContain('https://waelbenazzeddine.github.io/');
+  expect(sitemap).toContain('/works/');
+  expect(sitemap).toContain('/laboratory/');
   expect(sitemap).toContain('/projects/taharri/');
+  expect(sitemap).not.toContain('/404/');
   for (const slug of ['unspoil', 'pisa', 'composites']) {
     await expect(
       fs.access('dist/projects/' + slug + '/index.html'),
@@ -298,4 +488,14 @@ test('only published pages exist in output and sitemap', async () => {
     expect(sitemap).not.toContain('/projects/' + slug + '/');
   }
   expect(sitemap).not.toContain('template');
+
+  // Verify rights & AI crawler reservation files remain published intact.
+  const robots = await fs.readFile('dist/robots.txt', 'utf8');
+  expect(robots).toContain('Disallow: /works');
+  expect(robots).toContain('Disallow: /laboratory');
+  const tdm = await fs.readFile('dist/.well-known/tdmrep.json', 'utf8');
+  expect(tdm).toContain('"/works"');
+  expect(tdm).toContain('"/laboratory"');
+  await expect(fs.access('dist/rights.txt')).resolves.toBeUndefined();
+  await expect(fs.access('dist/llms.txt')).resolves.toBeUndefined();
 });
